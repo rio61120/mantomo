@@ -1,0 +1,9 @@
+__pycache__/
+/films/
+voice/
+!/assets/voice/
+build/
+draft.mp4
+final.mp4
+stills.jpg
+.DS_Store

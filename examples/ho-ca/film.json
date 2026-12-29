@@ -1,0 +1,19 @@
+{
+  "title": "Cái hố giữa sân thành hồ cá",
+  "music": "lang-xa",
+  "lines": [
+    {"id": "dao", "say": "Nếu bạn đào một cái hố giữa sân rồi xả đầy nước, bạn có một hồ cá.", "feel": "bright", "term": "hồ cá"},
+    {"id": "can", "say": "Nhưng đất cát hút nước, sáng hôm sau hồ đã cạn trơ.", "feel": "panic"},
+    {"id": "lot", "say": "Thế là bạn lót kín lòng hố bằng một tấm bạt cao su dày."},
+    {"id": "tham", "say": "Đây là lớp chống thấm.", "term": "chống thấm"},
+    {"id": "duc", "say": "Nhưng vài hôm sau, nước đục ngầu, cá ngoi lên ngáp."},
+    {"id": "doc", "say": "Vì chất thải của cá biến thành amoniac, thứ làm bỏng mang cá.", "term": "amoniac"},
+    {"id": "loc", "say": "Thế là bạn bơm nước qua một thùng đá xốp, nơi vi khuẩn biến chất độc thành phân bón cho cây."},
+    {"id": "sinh", "say": "Đây là lọc vi sinh.", "term": "lọc vi sinh"},
+    {"id": "xong", "say": "Xin chúc mừng, bạn vừa xây xong một hồ cá.", "feel": "bright", "term": "hồ cá"}
+  ],
+  "sources": [
+    "Đất cát thấm nhiều, thường phải lót màng: NRCS Code 521, https://www.nrcs.usda.gov/sites/default/files/2025-07/521-nhcp-cps-pond-sealing-lining-geomembrane-geosyn.pdf",
+    "Vi khuẩn đổi amoniac thành nitrit rồi nitrat: https://mpks.org/?p=542"
+  ]
+}
