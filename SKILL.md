@@ -38,7 +38,7 @@ Sửa phim cũ: sửa tệp rồi chạy lại từ bước tương ứng. Đổ
 Một giọng duy nhất cho mọi phim: **Trí Phương** của VieNeu. Giọng này chỉ có trên máy chủ của VieNeu, nên lời đọc được gửi tới đó; không đưa thông tin riêng tư vào lời.
 
 - Không có khoá: dùng phần miễn phí, tối đa 3.000 ký tự mỗi ngày và có hôm hết sớm vì dùng chung với mọi người. Khi bị báo hết thì dừng, không gọi lại liên tục (mạng sẽ bị chặn).
-- Có khoá: `export VIENEU_API_KEY=...` trong `~/.zshrc`. Chủ kênh tự tạo tài khoản và khoá; không dán khoá vào phim, vào repo hay vào khung chat.
+- Có khoá: chủ kênh tự điền vào `.env` ở thư mục skill (mẫu: [.env.example](.env.example)). Không mở hay in `.env`, không hỏi khoá trong khung chat.
 - Được dùng trong video kiếm tiền, không cần ghi nguồn. Không được lấy tiếng này để nhân bản sang mô hình khác.
 
 ## Xem ảnh, tìm các lỗi này

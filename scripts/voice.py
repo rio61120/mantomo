@@ -2,7 +2,6 @@
 Lời được gửi tới máy chủ VieNeu, cả đoạn một lần để giọng liền mạch. Một bộ nhận dạng tiếng Việt trên máy nghe lại, chấm độ rõ và dò mốc."""
 import hashlib
 import json
-import os
 import re
 import sys
 import unicodedata
@@ -16,6 +15,7 @@ import onnxruntime
 import soundfile
 import soxr
 
+ENV = Path(__file__).resolve().parents[1] / ".env"
 RATE = 48000
 VOICE, SPEED = "tri-phuong", 1.0
 API = "https://api.vieneu.io/api/v1"
@@ -103,6 +103,13 @@ def tight(w):
     return w[keep]
 
 
+def secret(name):
+    """Giá trị của một dòng TÊN=giá_trị trong .env; không có tệp hay để trống thì là None."""
+    lines = ENV.read_text(encoding="utf-8-sig").splitlines() if ENV.is_file() else []
+    pairs = (line.strip().removeprefix("export ").split("=", 1) for line in lines if "=" in line and not line.lstrip().startswith("#"))
+    return next((value.strip().strip("\"'") for key, value in pairs if key.strip() == name), None) or None
+
+
 def ask(text, key):
     """Gửi một đoạn tới VieNeu, nhận WAV. Có khoá thì tính vào gói của chủ kênh, không thì dùng phần miễn phí mỗi ngày."""
     body = json.dumps({"input": text, "voice": VOICE, "speed": SPEED, "response_format": "wav"}).encode()
@@ -119,7 +126,7 @@ def ask(text, key):
             said = said.get("message_vi") or said["message"]
         except (ValueError, KeyError, TypeError, AttributeError):
             pass
-        sys.exit(f"VieNeu từ chối ({e.code}): {said}")
+        sys.exit(f"VieNeu từ chối ({e.code}): {said}" + ("" if key else f"\nCó khoá thì điền vào {ENV}"))
 
 
 def parts(lines):
@@ -162,7 +169,7 @@ def main(film, ear):
             sys.exit(f"câu {line['id']}: viết {bad} bằng chữ, ví dụ 60 thành sáu mươi")
     out = film / "voice"
     out.mkdir(exist_ok=True)
-    listen, key = Listener(ear), os.environ.get("VIENEU_API_KEY")
+    listen, key = Listener(ear), secret("VIENEU_API_KEY")
     track, now, timing = [], 0.0, {}
     for line, w, score, starts in (said for part in parts(lines) for said in read(part, out, listen, key)):
         print(f"{line['id']}: {now:5.1f}s  rõ {score:.0%}  {line['say']}" + ("   <- nghe lại câu này" if score < 0.7 else ""), flush=True)

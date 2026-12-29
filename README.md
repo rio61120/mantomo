@@ -13,7 +13,7 @@ python3 ~/.claude/skills/mantomo/scripts/setup.py
 
 Bộ cài đặt mọi thứ vào `~/.mantomo` (Blender và bộ nhận dạng tiếng Việt), khoảng 1,4 GB.
 
-Giọng đọc là Trí Phương của VieNeu, chạy trên máy chủ của họ: có phần miễn phí mỗi ngày, hoặc đặt khoá riêng vào biến `VIENEU_API_KEY`.
+Giọng đọc là Trí Phương của VieNeu, chạy trên máy chủ của họ: có phần miễn phí mỗi ngày. Có khoá riêng thì `cp .env.example .env` trong thư mục skill rồi điền vào đó; `.env` không bị đẩy lên git.
 
 ## Dùng
 
