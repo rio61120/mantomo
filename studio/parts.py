@@ -10,7 +10,7 @@ from mathutils import Matrix, Vector
 from look import mat
 from shapes import bevel, box, carve, cutter, inside, lathe, leaves, link, mesh, pipe, scatter
 from shared import ASSETS, FPS
-from stage import frame, grow, hide, key, show, signs, sound
+from stage import act, frame, grow, hide, key, show, signs, sound
 
 
 # ---------- đất và thứ đổ vào hố ----------
@@ -81,6 +81,7 @@ def drape(o, t, dur=1.4):
     stages = [0.55 + 0.05 * np.sin(v[:, 0] * 5), *(np.maximum(v[:, 2], deep * sag) for sag in np.linspace(0, 1.7, 8))]
     o.shape_key_add(name="hole")
     show(o, t)
+    act(o, t, dur)
     step = dur / (len(stages) - 1)
     for i, z in enumerate(stages):
         k = o.shape_key_add(name=f"sag {i}")
@@ -92,6 +93,7 @@ def drape(o, t, dur=1.4):
 
 def level(o, t, z, dur=1.0):
     """Mực của fill() hay lining() dâng hoặc rút tới cao độ z."""
+    act(o, t, dur)
     lid = o["lid"]
     key(lid, "location", lid.location.z, t, index=2)
     key(lid, "location", z, t + dur, index=2)
@@ -203,6 +205,7 @@ def flow(points, t, until, count=9, speed=1.2, radius=0.035, material="flow"):
 
     for k in range(count):
         o = scatter([(0, 0, 0)], (radius, radius), material, 1, k)
+        act(o, t, until - t, ends=False)
         show(o, t)
         for f in range(frame(t), frame(until) + 1, 2):
             key(o, "location", spot((k / count * far[-1] + (f / FPS - t) * speed) % far[-1]), (f - 1) / FPS)
@@ -231,6 +234,7 @@ def burst(at, to, t, count=14, size=(0.03, 0.09), material="clod", high=0.7, dur
         a = Vector(at) + Vector([rnd.uniform(-0.15, 0.15) for _ in range(3)])
         b = Vector(to) + Vector((rnd.uniform(-0.4, 0.4), rnd.uniform(-0.3, 0.3), 0))
         o, t0, up = scatter([(0, 0, 0)], size, material, 0.7, seed * 100 + k), t + rnd.uniform(0, 0.15), high * rnd.uniform(0.7, 1.2)
+        act(o, t0, dur, ends=False)
         show(o, t0)
         for i in range(6):
             u = i / 5
@@ -273,6 +277,7 @@ def shatter(o, t, pieces=10, onto=(), push=(0, 0, 0), dur=2.0, seed=1):
         b.free()
     pane = box((40, 0.1, 40), (0, min(low.y, 0) - 0.05, 0), None, edge=0)      # không mảnh nào rơi ra trước mặt cắt
     floor = [pane, *(_solid(x, "floor") for x in onto)]
+    act(o, t, min(dur, 1.0))      # phần lớn mảnh đã nằm yên sau một giây
     hide(o, t)
     sound("crack", t)
 
@@ -330,3 +335,14 @@ def sign(text, at, t, until, size=0.16):
     show(plate, t)
     show(plate, until, False)
     signs.append((plate, t))
+
+
+def ruler(a, b, text, t, until, side=(0.45, 0, 0), radius=0.018):
+    """Thước đo từ a tới b, có vạch chặn hai đầu và số đo đặt lệch về phía `side`."""
+    a, b = Vector(a), Vector(b)
+    tick = (b - a).cross(Vector((0, 1, 0))).normalized() * 0.12
+    for p, q in ((a, b), (a - tick, a + tick), (b - tick, b + tick)):
+        o = pipe([p, q], radius, "ink", rounded=False)
+        grow(o, t, 0.3)
+        hide(o, until)
+    sign(text, (a + b) / 2 + Vector(side), t + 0.2, until, 0.26)

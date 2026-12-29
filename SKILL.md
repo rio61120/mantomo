@@ -25,10 +25,10 @@ Mẫu đầy đủ để bắt chước: [examples/ho-ca](examples/ho-ca). Đọ
 | Bước | Việc | Xong khi |
 |---|---|---|
 | 1. Kiểm chứng | Tra từng giải pháp kỹ thuật, ghi nguồn vào `sources` | mỗi câu "Thế là" đều có nguồn |
-| 2. Kịch bản | Viết `film.json` theo [references/script.md](references/script.md) | **chủ kênh duyệt lời** |
+| 2. Kịch bản | Viết `film.json` theo [references/script.md](references/script.md). Chủ kênh đưa sẵn lời thì [góp ý và sửa cho ra giọng người](references/script.md#góp-ý-lời) trước, không đọc giọng ngay | **chủ kênh duyệt lời** |
 | 3. Giọng | `$M voice films/<tên>` ([giọng đọc](#giọng-đọc)) | không câu nào bị báo "nghe lại" |
-| 4. Dựng cảnh | Viết `scene.py` theo [references/scene.md](references/scene.md), `$M stills films/<tên>` | bạn đã xem `stills.jpg` và sửa hết lỗi trong danh sách dưới |
-| 5. Xem chuyển động | `$M draft films/<tên>` | **chủ kênh xem `draft.mp4` và duyệt** |
+| 4. Dựng cảnh | Viết `scene.py` theo [references/scene.md](references/scene.md), `$M stills films/<tên>` | bạn đã xem `stills.jpg` và sửa hết lỗi trong danh sách dưới; mỗi dòng `LƯU Ý` máy in ra đã được sửa hoặc có lý do để giữ |
+| 5. Xem chuyển động | Phim từ 60 giây: dựng cảnh cho ba, bốn câu đầu rồi `$M draft films/<tên> 4`, chủ kênh ưng mới dựng tiếp. Xong thì `$M draft films/<tên>` | **chủ kênh xem `draft.mp4` và duyệt** |
 | 6. Bản cuối | `$M render films/<tên>` | `final.mp4` đủ hình, đủ tiếng |
 
 Sửa phim cũ: sửa tệp rồi chạy lại từ bước tương ứng. Đổi một câu thì cả đoạn chứa nó được đọc lại.

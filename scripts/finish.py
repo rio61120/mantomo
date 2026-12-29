@@ -1,4 +1,4 @@
-"""Gắn chữ, trộn tiếng, xuất video: finish.py PHIM KHUNG_HÌNH RA. RA là .mp4 (cả phim) hoặc .jpg (tờ ảnh duyệt).
+"""Gắn chữ, trộn tiếng, xuất video: finish.py PHIM KHUNG_HÌNH RA GIÂY. RA là .mp4 (cả phim) hoặc .jpg (tờ ảnh duyệt).
 Chữ do Python vẽ nên không cần ffmpeg có libass."""
 import json
 import subprocess
@@ -108,7 +108,7 @@ def video(film, folder, frames, caps, build, out, seconds):
     out.with_suffix(".wav").unlink()
 
 
-def main(folder, frames_dir, out):
+def main(folder, frames_dir, out, seconds):
     film = json.loads((folder / "film.json").read_text(encoding="utf-8"))
     timing = json.loads((folder / "voice" / "timing.json").read_text(encoding="utf-8"))
     caps, build = captions(film, timing), json.loads((frames_dir / "film.json").read_text())
@@ -116,8 +116,8 @@ def main(folder, frames_dir, out):
     if out.suffix == ".jpg":
         sheet(frames, caps, out)
     else:
-        video(film, folder, frames, caps, build, out, timing["seconds"])
+        video(film, folder, frames[:round(seconds * FPS)], caps, build, out, seconds)
 
 
 if __name__ == "__main__":
-    main(*map(Path, sys.argv[1:4]))
+    main(*map(Path, sys.argv[1:4]), float(sys.argv[4]))

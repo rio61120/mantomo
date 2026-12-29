@@ -4,12 +4,15 @@ import math
 from pathlib import Path
 
 import bpy
+from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Vector
 
 from shapes import link
 from shared import ASSETS, FPS, LOOK, bare
 
-timing, shots, sounds, signs = {}, [], [], []
+timing, shots, sounds, signs, acts = {}, [], [], [], []
+SEEN, IDLE = 0.4, 2.0      # giây: kết quả phải còn trên hình bao lâu trước khi cắt; một cảnh được đứng yên bao lâu
+SMALL = 0.25      # mét: hạt, đất vụn nhỏ hơn mức này thì không cần chờ xong
 
 
 def begin(path):
@@ -47,8 +50,14 @@ def key(o, prop, value, t, index=-1):
     o.keyframe_insert(prop, index=index, frame=frame(t))
 
 
+def act(o, t, dur=0.0, ends=True):
+    """Ghi lại một thay đổi trên hình để film_shots() soát nhịp; ends=False: chạy đều, không có lúc xong để chờ."""
+    acts.append({"o": o, "from": t, "to": t + dur, "ends": ends and dur > 0})
+
+
 def show(o, t, visible=True):
     """Hiện (hoặc ẩn) từ giây t, cả những gì gắn vào nó."""
+    act(o, t)
     for part in (o, *o.children_recursive):
         if part.display_type == "WIRE":      # khối khoét thì không bao giờ hiện
             continue
@@ -64,6 +73,7 @@ def hide(o, t):
 
 def move(o, t, to, dur=0.5, hop=0.0):
     """Đi từ chỗ đang đứng tới `to`; hop: nhảy cao bao nhiêu mét giữa đường."""
+    act(o, t, dur)
     a, b = o.location.copy(), Vector(to)
     key(o, "location", a, t)
     if hop:
@@ -74,6 +84,7 @@ def move(o, t, to, dur=0.5, hop=0.0):
 def drop(o, t, height=1.6, dur=0.45):
     """Vật rơi vào chỗ của nó rồi nảy nhẹ: cách mọi bộ phận mới xuất hiện."""
     home = o.location.copy()
+    act(o, t, dur)
     show(o, t)
     for part, up in ((0, height), (0.62, 0), (0.8, height * 0.035), (1, 0)):
         key(o, "location", home + Vector((0, 0, up)), t + dur * part)
@@ -82,6 +93,7 @@ def drop(o, t, height=1.6, dur=0.45):
 
 def grow(o, t, dur=0.6):
     """Ống, dây, vết nứt, mũi tên dài dần từ điểm đầu."""
+    act(o, t, dur)
     show(o, t)
     key(o.data, "bevel_factor_end", 0.0, t)
     key(o.data, "bevel_factor_end", 1.0, t + dur)
@@ -89,6 +101,7 @@ def grow(o, t, dur=0.6):
 
 def dig(cut, t, dur):
     """Cái hố sâu dần. cut là khối đã đưa vào ground(cuts=...)."""
+    act(cut, t, dur)
     key(cut, "scale", (0.55, 0.6, 0.02), t)
     key(cut, "scale", (1, 1, 1), t + dur)
 
@@ -121,6 +134,7 @@ def pose(o, t, name, dur=0.16):
     old, o["pose"] = o["pose"], name
     if old == name:
         return
+    act(o, t, dur, ends=False)
     for u, v in ((0, 0.0), (0.7, 1.08), (1, 1.0)):
         key(keys[old], "value", 1 - v, t + dur * u)
         key(keys[name], "value", v, t + dur * u)
@@ -142,14 +156,48 @@ def shot(t, look, dist, az=10, el=18, push=None, orbit=None):
                   "orbit": LOOK["camera"]["orbit_deg"] if orbit is None else orbit})
 
 
+def body(o):
+    """Tâm ở khung hiện tại và bề dài của vật, tính từ lưới gốc vì lưới đã khoét có thể rỗng."""
+    dots = [v.co for v in o.data.vertices] if o.type == "MESH" else [p.co.to_3d() for s in o.data.splines for p in s.points]
+    if not dots:
+        return o.matrix_world.translation, 0.0
+    low, high = (Vector(f(p[i] for p in dots) for i in range(3)) for f in (min, max))
+    return o.matrix_world @ ((low + high) / 2), (high - low).length
+
+
+def rhythm():
+    """Điều cần xem lại về nhịp: cắt đi khi chưa thấy kết quả, và cảnh không có gì thay đổi quá lâu."""
+    scene, notes = bpy.context.scene, []
+    for i, s in enumerate(shots):
+        scene.frame_set(s["frames"][1])
+        start, stop = s["t"], s["frames"][1] / FPS
+
+        def seen(a, camera):
+            x, y, depth = world_to_camera_view(scene, camera, body(a["o"])[0])
+            return depth > 0 and 0 <= x <= 1 and 0 <= y <= 1
+
+        here = [a for a in acts if a["from"] < stop and a["to"] >= start and seen(a, s["camera"])]
+        if i + 1 < len(shots):
+            lost = [a for a in here if a["ends"] and a["to"] > stop - SEEN and body(a["o"])[1] > SMALL and not seen(a, shots[i + 1]["camera"])]
+            if lost:
+                a = max(lost, key=lambda a: a["to"])
+                notes.append((start, f"cảnh {i + 1} cắt ở giây {stop:.1f} nhưng '{a['o'].name}' (bắt đầu giây {a['from']:.1f}) tới giây {a['to']:.1f} mới xong, cảnh sau không còn thấy nó"))
+        still, now = 0.0, start
+        for a in sorted(here, key=lambda a: a["from"]):
+            still, now = max(still, a["from"] - now), max(now, a["to"])
+        if (still := max(still, stop - now)) > IDLE and i + 1 < len(shots):      # cảnh cuối là để ngắm
+            notes.append((start, f"cảnh {i + 1} đứng yên {still:.1f} giây (nên dưới {IDLE:.0f}): thêm một thay đổi hoặc cắt sớm hơn"))
+    return notes
+
+
 def film_shots():
-    """Dựng các máy quay, gắn vào dòng thời gian; trả về điều cần xem lại."""
+    """Dựng các máy quay, gắn vào dòng thời gian; trả về [(giây, điều cần xem lại)]."""
     scene, c, notes = bpy.context.scene, LOOK["camera"], []
     shots.sort(key=lambda s: s["t"])
     if not shots or frame(shots[0]["t"]) > 1:
         raise ValueError("cảnh quay đầu tiên phải bắt đầu ở giây 0")
     for i, s in enumerate(shots):
-        last = frame(shots[i + 1]["t"]) - 1 if i + 1 < len(shots) else scene.frame_end
+        last = frame(shots[i + 1]["t"]) - 1 if i + 1 < len(shots) else max(scene.frame_end, frame(s["t"]) + 1)      # xem vài câu đầu thì cảnh cuối nằm ngoài phim
         s["frames"] = (frame(s["t"]), last)
         lens = bpy.data.cameras.new(f"shot {i + 1}")
         lens.lens, lens.dof.use_dof, lens.dof.aperture_fstop = c["lens_mm"], True, c["fstop"] * s["dist"]
@@ -164,7 +212,7 @@ def film_shots():
         scene.timeline_markers.new(lens.name, frame=s["frames"][0]).camera = cam
         long = (last - s["frames"][0] + 1) / FPS
         if not 0.8 <= long <= 3.6:
-            notes.append(f"cảnh {i + 1} dài {long:.1f} giây (nên từ 0,8 đến 3,6)")
+            notes.append((s["t"], f"cảnh {i + 1} dài {long:.1f} giây (nên từ 0,8 đến 3,6)"))
     for o, t in signs:      # bảng chữ luôn quay về máy đang quay
         o.rotation_euler = next(s for s in reversed(shots) if s["t"] <= t + 0.05)["camera"].rotation_euler
-    return notes
+    return sorted(notes + rhythm())

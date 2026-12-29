@@ -1,12 +1,14 @@
-"""python3 scripts/mantomo.py LỆNH PHIM
+"""python3 scripts/mantomo.py LỆNH PHIM [SỐ_CÂU]
 
   voice    đọc lời trong film.json, ghi mốc từng chữ          -> voice/
   stills   mỗi cảnh quay một ảnh, đã gắn chữ                  -> stills.jpg
   draft    cả phim cỡ nhỏ, có tiếng, để xem chuyển động       -> draft.mp4
+           thêm SỐ_CÂU thì chỉ dựng chừng ấy câu đầu
   render   bản cuối 1080x1920                                 -> final.mp4
 
 PHIM là thư mục có film.json và scene.py. Dừng giữa chừng thì gõ lại lệnh để chạy tiếp."""
 import hashlib
+import json
 import shutil
 import subprocess
 import sys
@@ -35,7 +37,14 @@ def state(film):
     return hashlib.sha256(b"".join(f.read_bytes() for f in files)).hexdigest()[:10]
 
 
-def main(command, film):
+def length(film, lines):
+    """Phim dài bao nhiêu giây, hoặc `lines` câu đầu kết thúc ở giây nào."""
+    timing = json.loads((film / "voice" / "timing.json").read_text(encoding="utf-8"))
+    starts = [line["start"] for line in timing["lines"].values()]
+    return starts[lines] if lines and lines < len(starts) else timing["seconds"]
+
+
+def main(command, film, lines=0):
     env = environment()
     if not PYTHON.is_file() or not blender().is_file():
         sys.exit(f"chưa cài: python3 {ROOT / 'scripts' / 'setup.py'}")
@@ -43,16 +52,18 @@ def main(command, film):
         return run(PYTHON, ROOT / "scripts" / "voice.py", film, EAR, env=env)
     if not (film / "voice" / "timing.json").is_file():
         sys.exit("chưa có giọng đọc: chạy lệnh voice trước")
+    seconds = length(film, lines)
     frames = film / "build" / f"{command}-{state(film)}"
     for old in (film / "build").glob(f"{command}-*"):
         if old != frames:
             shutil.rmtree(old)
-    run(blender(), "-b", "--factory-startup", "-P", ROOT / "studio" / "build.py", "--", film, frames, command, env=env, show=lambda s: s.startswith("LƯU Ý"))
-    run(PYTHON, ROOT / "scripts" / "finish.py", film, frames, film / OUT[command], env=env)
+    run(blender(), "-b", "--factory-startup", "-P", ROOT / "studio" / "build.py", "--", film, frames, command, seconds, env=env, show=lambda s: s.startswith("LƯU Ý"))
+    run(PYTHON, ROOT / "scripts" / "finish.py", film, frames, film / OUT[command], seconds, env=env)
     print(film / OUT[command])
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3 or sys.argv[1] not in ("voice", *OUT):
+    command, film, *few = sys.argv[1:] if len(sys.argv) > 2 else ("", "")
+    if command not in ("voice", *OUT) or few and (command != "draft" or len(few) > 1 or not few[0].isdigit() or few[0] == "0"):
         sys.exit(__doc__)
-    main(sys.argv[1], Path(sys.argv[2]).resolve())
+    main(command, Path(film).resolve(), *map(int, few))

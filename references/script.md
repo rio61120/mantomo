@@ -22,6 +22,41 @@ Bốn vòng khoảng 60 giây, tám vòng khoảng 120 giây. Giữa phim chen m
 - Số viết bằng chữ: "sáu mươi phân". Viết tắt viết như cách đọc.
 - Phóng đại thời gian được, sai nguyên lí thì không.
 
+## Tự soát trước khi đưa duyệt
+
+- Bỏ hết hình, chỉ đọc lời: có hiểu vì sao nó hỏng và vì sao cách sửa lại được không?
+- Chỗ hỏng sau có do cách sửa trước gây ra không, hay chỉ xếp cạnh nhau?
+- Số nào khó hình dung thì đổi ra thứ quen: "nặng bằng một con voi" thay vì "năm tấn". Phép đổi phải đúng.
+- Câu nào bỏ đi mà phim không thiếu gì thì bỏ.
+- Đọc thành tiếng: hụt hơi hoặc vấp ở đâu thì sửa ở đó.
+
+## Góp ý lời
+
+Áp dụng cho lời chủ kênh đưa vào và cả lời tự viết. Mục tiêu: nghe như một người đang kể cho bạn mình, không như bài viết được đọc lên.
+
+**Giữ nguyên:** ý, số liệu, mức chắc chắn, câu đùa, tiếng địa phương và chi tiết lạ của chủ kênh. Câu đã hay thì để yên. "Nếu bạn", "Nhưng", "Thế là", "Đây là" lặp lại là nhịp của kênh, không phải lỗi.
+
+| Dấu hiệu | Trước | Sau |
+|---|---|---|
+| Rào đón trước khi vào chuyện | Bạn có biết, điều thú vị là đất cát hút nước. | Đất cát hút nước. |
+| "Không chỉ... mà còn", "không phải... mà là" khi chẳng ai hiểu nhầm | Lớp bạt không chỉ giữ nước mà còn ngăn rễ cây. | Lớp bạt giữ nước, rễ cây cũng không chọc qua được. |
+| Động từ bị biến thành danh từ | Việc thoát nước diễn ra nhanh chóng. | Nước rút nhanh lắm. |
+| Bị động kiểu dịch | Hố được lót bởi một tấm bạt. | Bạn lót hố bằng một tấm bạt. |
+| Từ to mà rỗng: tối ưu, hiệu quả, đóng vai trò quan trọng, giải pháp hoàn hảo | Lọc vi sinh đóng vai trò quan trọng, giúp cá sống khoẻ. | Có lọc vi sinh, cá mới sống khoẻ. |
+| Ghép ba cho đủ bộ | Nước trong, sạch và tinh khiết. | Nước trong vắt. |
+| Câu chốt nhắc lại điều vừa thấy | Và đó chính là sức mạnh của lọc vi sinh. | bỏ câu này |
+
+Thêm chất người bằng chi tiết thấy được và phản ứng thật ("cạn trơ", "đục ngầu", "cá ngoi lên ngáp"), không bằng cách rắc "nha", "nhé", "á" vào cuối câu. Cả phim một, hai chỗ đùa là đủ.
+
+**Cách trả lời chủ kênh:**
+
+1. Một câu nhận xét chung: chỗ nào đã hay, chỗ nào kéo phim xuống.
+2. Bảng chỉ gồm câu cần sửa: câu gốc, câu đề nghị, lý do.
+3. Riêng: điều sai hoặc chưa có nguồn. Không lặng lẽ sửa nội dung; nêu ra để chủ kênh quyết.
+4. Bản lời đầy đủ sau khi sửa, để đọc một mạch.
+
+Chờ chủ kênh duyệt rồi mới chạy `voice`.
+
 ## film.json
 
 ```json

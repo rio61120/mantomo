@@ -21,6 +21,7 @@ Nói với Claude: "Làm phim mantomo về cái giếng". Hoặc chạy phim m�
 
 ```bash
 python3 scripts/mantomo.py voice examples/ho-ca
+python3 scripts/mantomo.py draft examples/ho-ca 3      # chỉ ba câu đầu
 python3 scripts/mantomo.py draft examples/ho-ca
 ```
 
@@ -32,4 +33,4 @@ python3 scripts/mantomo.py draft examples/ho-ca
 | `studio/` | phần chạy trong Blender: ánh sáng, vật liệu, bộ phận dựng sẵn, máy quay |
 | `scripts/` | dòng lệnh, giọng đọc, ghép chữ và tiếng, cài đặt |
 | `assets/` | Mận, phông chữ, nhạc, tiếng động, `look.json`; [bản quyền](assets/LICENSES.md) |
-| `examples/ho-ca/` | phim mẫu 26 giây |
+| `examples/ho-ca/` | phim mẫu 23 giây |

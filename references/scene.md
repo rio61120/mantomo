@@ -48,7 +48,8 @@ Tên vật liệu lấy trong `assets/look.json`; thiếu thì thêm một dòng
 | `crack(điểm, t)` | vết nứt lan |
 | `arrow(a, b, t, until)` | mũi tên lực |
 | `flow(điểm, t, until)` | giọt sáng chạy theo đường nước, khí |
-| `sign("60 cm", chỗ, t, until)` | số đo; tối đa một bảng trong khung |
+| `ruler(a, b, "60 cm", t, until, side=(0.45, 0, 0))` | thước đo kẻ ngay trên vật, số đo đặt lệch về phía `side` |
+| `sign("NH3", chỗ, t, until)` | bảng tên, ký hiệu; tối đa một bảng trong khung, tính cả bảng của `ruler` |
 | `sound("dig", t)` | tiếng trong `assets/sfx`; mỗi thay đổi lớn nên có một tiếng |
 
 ## Mận
@@ -64,7 +65,17 @@ Tên vật liệu lấy trong `assets/look.json`; thiếu thì thêm một dòng
 - Chỗ hỏng và chỗ kỹ thuật quay cận; mở đầu và thành phẩm quay toàn.
 - Chữ nằm ở 70% chiều cao khung, nên đặt điểm nhìn để vật chính nằm phía trên đó.
 
+## Máy tự soát nhịp
+
+`stills` và `draft` in `LƯU Ý` khi một cảnh quá ngắn hoặc quá dài, khi máy cắt đi mà người xem chưa kịp thấy kết quả (vật chưa xong, hoặc xong chưa đủ 0,4 giây, và cảnh sau không còn thấy nó), và khi một cảnh đứng yên quá 2 giây. Máy chỉ biết các hàm ở bảng trên; chuyển động tự đặt bằng `key` thì phải tự xem.
+
 ## Để người xem hiểu và tin
+
+**Giải thích**
+
+- Vẽ cơ chế, không chỉ vẽ cái tên. Lúc nói "Đây là...", hình cho thấy nó đang làm việc: hạt bẩn chạy vào, gặp vi khuẩn, đổi màu rồi đi ra. Một cái thùng đứng yên có tên chưa giải thích gì.
+- Vẽ đúng chỗ khác biệt. Sửa xong thì thử lại đúng tác động đã làm hỏng, từ cùng góc máy với lúc hỏng, để người xem tự so trước và sau.
+- Lời có số đo thì hình có `ruler` ngay trên vật, đúng chữ đang nói số đó.
 
 **Chuyển động**
 
