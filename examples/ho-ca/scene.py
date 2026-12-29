@@ -55,14 +55,14 @@ for i, f in enumerate(school):
     sound("pop", T("dao", "bạn có") + i * 0.12, -6)
 
 # ---------- ngấm hết ----------
-level(water, gone, -H - 0.3, dur=1.3)
+level(water, gone, -H - 0.3, dur=0.8)
 sound("drain", gone)
 for x, z in ((-1.3, -0.9), (-0.45, -1.3), (0.45, -1.3), (1.3, -0.9)):
     arrow((x, -0.08, z), (x * 1.35, -0.08, z - 0.75), gone + 0.2, T("lot"), 0.035, "flow")
 for i, f in enumerate(sorted(school, key=lambda f: f.location.x)):      # mỗi con dạt về một chỗ, không chồng lên nhau
-    key(f, "location", (-0.95 + i * 0.95, 0.6 + i * 0.12, -H + 0.12), gone + 1.2)
-    key(f, "rotation_euler", (math.pi / 2, 0.9, 0.4 - i * 0.3), gone + 1.2)
-pose(me, T("can", "hồ") + 0.15, "shock")
+    key(f, "location", (-0.95 + i * 0.95, 0.6 + i * 0.12, -H + 0.12), gone + 0.7)
+    key(f, "rotation_euler", (math.pi / 2, 0.9, 0.4 - i * 0.3), gone + 0.7)
+pose(me, T("can", "cạn") + 0.1, "shock")
 
 # ---------- bạt chống thấm ----------
 sheet = lining(hole, "tarp", 0.045, rim=0.03)
@@ -134,16 +134,16 @@ sound("tada", T("xong", "hồ cá"), -8)
 
 # ---------- máy quay ----------
 shot(0, (0.55, 0.8, 0.2), 12, az=16, el=17)
-shot(T("dao", "rồi"), (0, 0.8, -0.35), 8.6, az=-12, el=24)
+shot(T("dao", "sân"), (0, 0.8, -0.35), 8.6, az=-12, el=24)
 shot(T("dao", "bạn có"), (0.85, 0.8, 0.1), 10.8, az=10, el=12)
 shot(T("can"), (0, 0.6, -0.6), 9.4, az=-9, el=14)
-shot(T("can", "hồ"), (2.2, 0.7, 0.75), 3.9, az=-14, el=6)
+shot(T("can", "cạn"), (2.2, 0.7, 0.75), 3.9, az=-14, el=6)
 shot(T("lot", "bạn"), (0, 0.8, 0.0), 10.4, az=14, el=24)
 shot(T("tham"), (0, 0.8, -0.3), 8.8, az=-14, el=18)
 shot(T("duc"), (0, 0.6, -0.35), 8.6, az=8, el=17)
 shot(sick, (0, 0.5, -0.45), 5.6, az=-10, el=16)
 shot(T("loc"), (0.9, 0.6, 0.1), 10.8, az=10, el=14)
-shot(T("loc", "nước"), (X - 0.15, Y, 0.45), 4.8, az=-14, el=14)
+shot(T("loc", "thùng"), (X - 0.15, Y, 0.45), 4.8, az=-14, el=14)
 shot(good, (X, Y - 0.3, 0.4), 2.7, az=8, el=6)
 shot(T("sinh"), (0.9, 0.5, 0.0), 10.8, az=-14, el=16)
 shot(done, (-2.3, 0.9, 0.7), 4.4, az=10, el=7)
