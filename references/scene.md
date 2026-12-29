@@ -44,6 +44,7 @@ Tên vật liệu lấy trong `assets/look.json`; thiếu thì thêm một dòng
 | `show(o, t)`, `hide(o, t)` | hiện, ẩn |
 | `key(o, "location", giá_trị, t)` | mọi chuyển động khác |
 | `burst(từ, tới, t)` | đất đá văng |
+| `shatter(o, t, pieces, onto=[đất])` | vật gãy thành mảnh, rơi, va vào `onto` rồi nằm lại, có tiếng; `pieces=1` là sập nguyên khối; `push=(x, y, z)` là bị hất. Đất là kết quả của `ground(...)`; gọi sau `dig` |
 | `crack(điểm, t)` | vết nứt lan |
 | `arrow(a, b, t, until)` | mũi tên lực |
 | `flow(điểm, t, until)` | giọt sáng chạy theo đường nước, khí |
@@ -52,7 +53,7 @@ Tên vật liệu lấy trong `assets/look.json`; thiếu thì thêm một dòng
 
 ## Mận
 
-`me = man((x, y, 0), turn=0)`, rồi `pose(me, t, "shock")` với một trong: `stand cheer shock think point proud hold kneel dig_down dig_up`. `shovel(me, t, hits, beat)` là xúc đất. Mận có mặt lúc mở đầu, lúc hỏng nặng nhất và lúc khoe thành phẩm; ở các cảnh khác để công trình chiếm khung. Dáng mới: [scripts/bake_man.py](../scripts/bake_man.py).
+`me = man((x, y, 0), turn=0)`, rồi `pose(me, t, "shock")` với một trong: `stand cheer shock think point proud hold kneel dig_down dig_up`. `shovel(me, t, hits, beat)` là xúc đất. Mận có mặt lúc mở đầu, lúc hỏng nặng nhất và lúc khoe thành phẩm; ở các cảnh khác để công trình chiếm khung.
 
 ## Máy quay
 
@@ -62,3 +63,20 @@ Tên vật liệu lấy trong `assets/look.json`; thiếu thì thêm một dòng
 - Đổi rõ giữa hai góc liền nhau: `az` sang bên kia (từ 10 sang -12), hoặc đổi cỡ từ toàn (11) sang cận (3 đến 5).
 - Chỗ hỏng và chỗ kỹ thuật quay cận; mở đầu và thành phẩm quay toàn.
 - Chữ nằm ở 70% chiều cao khung, nên đặt điểm nhìn để vật chính nằm phía trên đó.
+
+## Để người xem hiểu và tin
+
+**Chuyển động**
+
+- Mỗi lúc một thứ chuyển động chính, đúng chữ đang gọi tên nó. Thứ khác đứng yên, trừ nước và cá.
+- Trước cú hỏng lớn, để mọi thứ yên khoảng nửa giây, rồi cho sập thật nhanh.
+- Hỏng theo thứ tự: dấu hiệu nhỏ (`crack`, rung), đứt gãy (`shatter`, `burst`), hậu quả nằm lại. Mận phản ứng sau đó vài khung hình, không trước.
+- Vật nặng rơi nhanh, nảy ít; vật mềm đến sau và trùng xuống; nước dâng chậm dần. Không gì chuyển động đều đều từ đầu tới cuối.
+- Hậu quả giữ trên màn hình ít nhất một giây trước khi sang "Thế là".
+
+**Khung hình**
+
+- Mỗi khung một điểm nhìn. Vật chính chiếm ít nhất một phần ba chiều rộng, không chạm mép.
+- Nút bấm và tiêu đề của ứng dụng che 15% bên phải ở nửa dưới, 10% trên cùng và 20% dưới cùng: không đặt gì quan trọng ở đó.
+- Vật chính khác nền cả về màu lẫn độ sáng: đồ sáng trên đất tối, đồ tối trên nền sáng. Màu đỏ chỉ dành cho lực và mối nguy.
+- Mận nhìn về phía thứ đang được nói tới.

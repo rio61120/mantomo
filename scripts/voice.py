@@ -1,28 +1,25 @@
-"""Đọc lời của film.json bằng giọng Mận và ghi mốc từng chữ: voice.py PHIM -> PHIM/voice/voice.wav, timing.json.
-Chạy trong Python riêng do setup.py cài. Mỗi câu đọc nhiều lần; một bộ nhận dạng tiếng Việt nghe lại, bỏ bản đọc sai,
-rồi lấy bản có ngữ điệu nhất trong số đọc rõ."""
+"""Đọc lời của film.json bằng giọng Trí Phương của VieNeu và ghi mốc từng chữ: voice.py PHIM -> PHIM/voice/voice.wav, timing.json.
+Lời được gửi tới máy chủ VieNeu, cả đoạn một lần để giọng liền mạch. Một bộ nhận dạng tiếng Việt trên máy nghe lại, chấm độ rõ và dò mốc."""
 import hashlib
 import json
+import os
 import re
-import subprocess
 import sys
-import tempfile
 import unicodedata
+import urllib.error
+import urllib.request
 from itertools import groupby
 from pathlib import Path
 
 import numpy as np
 import onnxruntime
-import parselmouth
 import soundfile
 import soxr
 
-ASSETS = Path(__file__).resolve().parents[1] / "assets"
 RATE = 48000
-SPEED = 4.6                     # tiếng mỗi giây
-HEAT = (0.6, 0.75, 0.9)         # độ phóng khoáng của từng lần đọc
-LEAST, MOST = 4, 10             # số lần đọc
-GOOD, NEAR = 0.9, 0.08          # bản đọc rõ: đúng từng này chữ cái, hoặc kém bản rõ nhất không quá NEAR
+VOICE, SPEED = "tri-phuong", 1.0
+API = "https://api.vieneu.io/api/v1"
+MOST = 1000                     # ký tự mỗi lần gửi: mức của bản miễn phí
 GAP, TAIL, PAUSE = 0.16, 0.9, 0.12      # giây: nghỉ giữa câu, sau câu cuối, dài nhất trong câu
 
 
@@ -106,68 +103,79 @@ def tight(w):
     return w[keep]
 
 
-def through(w, chain):
-    """Qua bộ lọc của ffmpeg."""
-    with tempfile.TemporaryDirectory() as tmp:
-        a, b = f"{tmp}/a.wav", f"{tmp}/b.wav"
-        soundfile.write(a, w, RATE)
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", a, "-af", chain, "-ar", str(RATE), "-ac", "1", b], check=True)
-        return soundfile.read(b, dtype="float32")[0]
+def ask(text, key):
+    """Gửi một đoạn tới VieNeu, nhận WAV. Có khoá thì tính vào gói của chủ kênh, không thì dùng phần miễn phí mỗi ngày."""
+    body = json.dumps({"input": text, "voice": VOICE, "speed": SPEED, "response_format": "wav"}).encode()
+    request = urllib.request.Request(f"{API}/audio/speech" if key else f"{API}/free/audio/speech", body, {"Content-Type": "application/json", "User-Agent": "mantomo"})
+    if key:
+        request.add_header("Authorization", f"Bearer {key}")
+    try:
+        with urllib.request.urlopen(request, timeout=300) as answer:
+            return answer.read()
+    except urllib.error.HTTPError as e:
+        said = e.read().decode("utf-8", "replace")
+        try:
+            said = json.loads(said)["error"]
+            said = said.get("message_vi") or said["message"]
+        except (ValueError, KeyError, TypeError, AttributeError):
+            pass
+        sys.exit(f"VieNeu từ chối ({e.code}): {said}")
 
 
-def swing(w):
-    """Giọng lên xuống bao nhiêu nửa cung: càng nhiều càng sống động."""
-    hum = parselmouth.Sound(w.astype(float), RATE).to_pitch_ac(pitch_floor=70, pitch_ceiling=600).selected_array["frequency"]
-    hum = hum[hum > 0]
-    return 0.0 if len(hum) < 5 else float(12 * np.log2(np.percentile(hum, 90) / np.percentile(hum, 10)))
+def parts(lines):
+    """Gom các câu liền nhau thành đoạn vừa một lần gửi."""
+    out = [[]]
+    for line in lines:
+        if out[-1] and len(" ".join(x["say"] for x in [*out[-1], line])) > MOST:
+            out.append([])
+        out[-1].append(line)
+    return out
 
 
-def speak(engine, listen, text, feel):
-    words, takes = text.split(), []
-    for k in range(MOST):
-        if k >= LEAST and max(t[0] for t in takes) >= GOOD:
-            break
-        w = tight(np.asarray(engine.infer(text, temperature=HEAT[k % 3], ref_audio=str(ASSETS / "voice" / f"{feel}.flac")), np.float32).reshape(-1))
-        tempo = float(np.clip(len(w) / RATE * SPEED / len(words), 0.88, 1.25))
-        w = tight(through(w, f"atempo={tempo:.3f}"))
-        takes.append((listen(w, words)[0], swing(w), w))
-    clear = max(t[0] for t in takes) - NEAR
-    w = max((t for t in takes if t[0] >= clear), key=lambda t: min(t[1], 12))[2]
-    w = through(w, "highpass=f=70,acompressor=threshold=-20dB:ratio=1.8:attack=8:release=120")
+def split(w, starts, counts):
+    """Cắt đoạn thành từng câu, tại chỗ lặng nhất giữa chữ cuối câu trước và chữ đầu câu sau."""
+    e, cuts, i = loudness(w), [0], 0
+    for n in counts[:-1]:
+        i += n
+        a, b = int(starts[i - 1] * RATE), int(starts[i] * RATE) + 1
+        cuts.append(a + int(e[a:b].argmin()))
+    return [w[a:b] for a, b in zip(cuts, [*cuts[1:], len(w)])]
+
+
+def read(lines, out, listen, key):
+    """Đọc một đoạn; lời không đổi thì dùng lại bản đã tải. Trả về [(câu, tiếng, độ rõ, mốc từng chữ)]."""
+    text = " ".join(x["say"] for x in lines)
+    kept = out / f"{hashlib.sha256(f'{VOICE}|{SPEED}|{text}'.encode()).hexdigest()[:12]}.wav"
+    if not kept.is_file():
+        kept.write_bytes(ask(text, key))
+    w, rate = soundfile.read(kept, dtype="float32", always_2d=True)
+    w = soxr.resample(w.mean(1), rate, RATE)
     w *= 0.13 / np.sqrt(np.mean(w[np.abs(w) > 0.02 * np.abs(w).max()] ** 2))
-    return np.tanh(w / 0.95) * 0.95, *listen(w, words)
+    pieces = split(w, listen(w, text.split())[1], [len(x["say"].split()) for x in lines])
+    return [(line, piece, *listen(piece, line["say"].split())) for line, piece in zip(lines, map(tight, pieces))]
 
 
-def main(film):
+def main(film, ear):
     lines = json.loads((film / "film.json").read_text(encoding="utf-8"))["lines"]
+    for line in lines:
+        if bad := [w for w in line["say"].split() if not letters(w) or re.search(r"\d", w)]:
+            sys.exit(f"câu {line['id']}: viết {bad} bằng chữ, ví dụ 60 thành sáu mươi")
     out = film / "voice"
     out.mkdir(exist_ok=True)
-    engine = listen = None
+    listen, key = Listener(ear), os.environ.get("VIENEU_API_KEY")
     track, now, timing = [], 0.0, {}
-    for line in lines:
-        text, feel = line["say"], line.get("feel", "plain")
-        if bad := [w for w in text.split() if not letters(w) or re.search(r"\d", w)]:
-            sys.exit(f"câu {line['id']}: viết {bad} bằng chữ, ví dụ 60 thành sáu mươi")
-        kept = out / hashlib.sha256(f"{feel}|{text}|{SPEED}".encode()).hexdigest()[:12]
-        if not kept.with_suffix(".json").is_file():      # câu không đổi thì giữ bản đọc cũ
-            if engine is None:
-                from vieneu import Vieneu
-                engine, listen = Vieneu(mode="v3turbo", precision="fp32"), Listener(Path(sys.argv[2]))
-            w, score, starts = speak(engine, listen, text, feel)
-            soundfile.write(kept.with_suffix(".wav"), w, RATE, subtype="PCM_16")
-            kept.with_suffix(".json").write_text(json.dumps({"score": score, "starts": starts}))
-        said, w = json.loads(kept.with_suffix(".json").read_text()), soundfile.read(kept.with_suffix(".wav"), dtype="float32")[0]
-        print(f"{line['id']}: {now:5.1f}s  rõ {said['score']:.0%}  {text}" + ("   <- nghe lại câu này" if said["score"] < 0.7 else ""), flush=True)
+    for line, w, score, starts in (said for part in parts(lines) for said in read(part, out, listen, key)):
+        print(f"{line['id']}: {now:5.1f}s  rõ {score:.0%}  {line['say']}" + ("   <- nghe lại câu này" if score < 0.7 else ""), flush=True)
         long = len(w) / RATE
-        starts = [now + s for s in said["starts"]] + [now + long]
-        timing[line["id"]] = {"start": now, "end": now + long, "words": [[word, starts[i], starts[i + 1]] for i, word in enumerate(text.split())]}
+        starts = [now + s for s in starts] + [now + long]
+        timing[line["id"]] = {"start": now, "end": now + long, "words": [[word, starts[i], starts[i + 1]] for i, word in enumerate(line["say"].split())]}
         rest = GAP if line is not lines[-1] else TAIL
         track += [w, np.zeros(int(rest * RATE), np.float32)]
         now += long + rest
-    soundfile.write(out / "voice.wav", np.concatenate(track), RATE, subtype="PCM_16")
+    soundfile.write(out / "voice.wav", np.tanh(np.concatenate(track)), RATE, subtype="PCM_16")
     (out / "timing.json").write_text(json.dumps({"seconds": now, "lines": timing}, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"tổng {now:.1f} giây")
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]))
+    main(*map(Path, sys.argv[1:3]))

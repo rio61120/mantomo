@@ -11,7 +11,9 @@ git clone https://github.com/rio61120/mantomo ~/.claude/skills/mantomo
 python3 ~/.claude/skills/mantomo/scripts/setup.py
 ```
 
-Bộ cài tải khoảng 2,6 GB vào `~/.mantomo` (giọng đọc tiếng Việt và Blender).
+Bộ cài đặt mọi thứ vào `~/.mantomo` (Blender và bộ nhận dạng tiếng Việt), khoảng 1,4 GB.
+
+Giọng đọc là Trí Phương của VieNeu, chạy trên máy chủ của họ: có phần miễn phí mỗi ngày, hoặc đặt khoá riêng vào biến `VIENEU_API_KEY`.
 
 ## Dùng
 

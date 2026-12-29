@@ -4,7 +4,7 @@ Mọi thứ ở đây dùng được trong video bật kiếm tiền.
 
 | Tệp | Nguồn | Giấy phép |
 |---|---|---|
-| `man.blend`, `voice/` | Nhân vật Mận của chủ kênh; mẫu giọng tạo bằng giọng dựng sẵn Mai Anh của VieNeu-TTS | của chủ kênh |
+| `man.blend` | Nhân vật Mận của chủ kênh | của chủ kênh |
 | `music/` | tự soạn cho kênh | của chủ kênh |
 | `fonts/Baloo2-ExtraBold.ttf` | Baloo 2 | OFL, xem `fonts/OFL-Baloo2.txt` |
 | `sfx/birds.ogg` | [House Sparrow, *ngoomie](https://commons.wikimedia.org/wiki/File:House_Sparrow_202279702.wav) | CC0 |

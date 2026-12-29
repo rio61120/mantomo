@@ -39,12 +39,12 @@ def koi(at, bands):
     return body
 
 
-def swim(fish, phase, t0, t1, height, speed=0.5, room=1.0):
+def swim(fish, phase, t0, t1, height, speed=0.5):
     """Lượn vòng dẹt trong hồ, đầu luôn hướng tới trước."""
     for i in range(int((t1 - t0) * 6) + 1):
         t = t0 + i / 6
         a = phase + t * speed * 2
-        key(fish, "location", (math.cos(a) * room, 0.75 + math.sin(a) * 0.45, height(t)), t)
+        key(fish, "location", (math.cos(a), 0.75 + math.sin(a) * 0.45, height(t)), t)
         key(fish, "rotation_euler", (math.pi / 2, 0, a + math.pi + 0.12 * math.sin(t * 9)), t)
 
 
@@ -59,9 +59,9 @@ level(water, gone, -H - 0.3, dur=1.3)
 sound("drain", gone)
 for x, z in ((-1.3, -0.9), (-0.45, -1.3), (0.45, -1.3), (1.3, -0.9)):
     arrow((x, -0.08, z), (x * 1.35, -0.08, z - 0.75), gone + 0.2, T("lot"), 0.035, "flow")
-for i, f in enumerate(school):
-    key(f, "location", (-0.6 + i * 0.6, 0.6 + i * 0.12, -H + 0.12), gone + 1.2)
-    key(f, "rotation_euler", (math.pi / 2, 0.9, 0.4 - i), gone + 1.2)
+for i, f in enumerate(sorted(school, key=lambda f: f.location.x)):      # mỗi con dạt về một chỗ, không chồng lên nhau
+    key(f, "location", (-0.95 + i * 0.95, 0.6 + i * 0.12, -H + 0.12), gone + 1.2)
+    key(f, "rotation_euler", (math.pi / 2, 0.9, 0.4 - i * 0.3), gone + 1.2)
 pose(me, T("can", "hồ") + 0.15, "shock")
 
 # ---------- bạt chống thấm ----------
@@ -76,7 +76,7 @@ level(water, clear, -0.12, dur=0.9)
 sound("water", clear, -2)
 
 # ---------- nước đục ----------
-bad, good = T("duc", "nước"), T("loc", "vi khuẩn")
+bad, sick, good = T("duc", "nước"), T("doc"), T("loc", "vi khuẩn")
 murky = fill(hole, "murky", rim=-0.115)
 show(murky, bad)
 hide(water, bad)
@@ -85,7 +85,7 @@ show(water, good + 0.8)
 for i, f in enumerate(school):
     show(f, clear + 0.8)
     swim(f, i * 2.1, clear + 0.8, bad - 0.2, lambda t, i=i: -0.45 - i * 0.18)
-    swim(f, i * 2.1, bad, good, lambda t, i=i: -0.17 + 0.02 * math.sin(t * 8 + i), speed=0.12)
+    swim(f, i * 2.1, bad, good, lambda t, i=i: (-0.17 if t < sick else -0.42) + 0.02 * math.sin(t * 8 + i), speed=0.12)
     swim(f, i * 2.1, good + 0.4, end("xong", 0.9), lambda t, i=i: -0.4 - i * 0.2)
 sound("bubbles", bad)
 pose(me, bad, "think")
@@ -109,7 +109,7 @@ glass = box((0.95, 0.02, 0.85), (X, Y - 0.4, 0.48), "glass")
 for part in (*tank, stones, wet, glass):
     drop(part, T("loc", "bơm"), 1.2, 0.5)
 key(me, "location", (2.35, 0.75, 0), T("doc") - 0.1)
-key(me, "location", (-2.45, 0.9, 0), T("doc"))
+key(me, "location", (-2.2, 0.9, 0), T("doc"))
 up = [(1.0, 0.5, -H + 0.16), (1.35, 0.5, -0.5), (1.45, 0.5, 0.6), (1.6, 0.5, 1.15), (2.1, 0.5, 1.15), (2.2, 0.5, 0.75)]
 back = [(X - 0.44, 0.95, 0.55), (1.6, 0.95, 0.5), (1.3, 0.95, 0.42)]
 grow(pipe(up, 0.045, "pvc"), T("loc", "bơm"), 0.6)
@@ -124,7 +124,7 @@ for k in range(60):
 
 # ---------- khoe thành phẩm ----------
 done = T("xong")
-for i, x in enumerate((-2.2, -1.95, 1.95)):
+for i, x in enumerate((-3.0, -1.95, 1.95)):
     drop(potted((x, 1.9 - i * 0.2, 0), 0.24, "flower" if i % 2 else "leaf", seed=20 + i), done)
 rim = scatter([(math.copysign(W / 2 + 0.1, s) + rnd.uniform(-0.05, 0.05), 0.12 + y * 0.24, 0.05) for s in (-1, 1) for y in range(9)]
               + [(-W / 2 + 0.1 + x * 0.25, D + 0.1, 0.05) for x in range(13)], (0.11, 0.17), "stone", 0.6, 9)
@@ -141,10 +141,10 @@ shot(T("can", "hồ"), (2.2, 0.7, 0.75), 3.9, az=-14, el=6)
 shot(T("lot", "bạn"), (0, 0.8, 0.0), 10.4, az=14, el=24)
 shot(T("tham"), (0, 0.8, -0.3), 8.8, az=-14, el=18)
 shot(T("duc"), (0, 0.6, -0.35), 8.6, az=8, el=17)
-shot(T("doc"), (0, 0.4, -0.55), 5.6, az=-10, el=7)
+shot(sick, (0, 0.5, -0.45), 5.6, az=-10, el=16)
 shot(T("loc"), (0.9, 0.6, 0.1), 10.8, az=10, el=14)
 shot(T("loc", "nước"), (X - 0.15, Y, 0.45), 4.8, az=-14, el=14)
 shot(good, (X, Y - 0.3, 0.4), 2.7, az=8, el=6)
 shot(T("sinh"), (0.9, 0.5, 0.0), 10.8, az=-14, el=16)
 shot(done, (-2.3, 0.9, 0.7), 4.4, az=10, el=7)
-shot(T("xong", "vừa"), (0.05, 1.0, 0.2), 14.5, az=12, el=16)
+shot(T("xong", "vừa"), (0.1, 1.0, 0.2), 15.5, az=12, el=16)

@@ -26,17 +26,26 @@ Mẫu đầy đủ để bắt chước: [examples/ho-ca](examples/ho-ca). Đọ
 |---|---|---|
 | 1. Kiểm chứng | Tra từng giải pháp kỹ thuật, ghi nguồn vào `sources` | mỗi câu "Thế là" đều có nguồn |
 | 2. Kịch bản | Viết `film.json` theo [references/script.md](references/script.md) | **chủ kênh duyệt lời** |
-| 3. Giọng | `$M voice films/<tên>` | không câu nào bị báo "nghe lại" |
+| 3. Giọng | `$M voice films/<tên>` ([giọng đọc](#giọng-đọc)) | không câu nào bị báo "nghe lại" |
 | 4. Dựng cảnh | Viết `scene.py` theo [references/scene.md](references/scene.md), `$M stills films/<tên>` | bạn đã xem `stills.jpg` và sửa hết lỗi trong danh sách dưới |
 | 5. Xem chuyển động | `$M draft films/<tên>` | **chủ kênh xem `draft.mp4` và duyệt** |
 | 6. Bản cuối | `$M render films/<tên>` | `final.mp4` đủ hình, đủ tiếng |
 
-Sửa phim cũ: sửa tệp rồi chạy lại từ bước tương ứng. Câu không đổi thì giữ nguyên bản đọc.
+Sửa phim cũ: sửa tệp rồi chạy lại từ bước tương ứng. Đổi một câu thì cả đoạn chứa nó được đọc lại.
+
+## Giọng đọc
+
+Một giọng duy nhất cho mọi phim: **Trí Phương** của VieNeu. Giọng này chỉ có trên máy chủ của VieNeu, nên lời đọc được gửi tới đó; không đưa thông tin riêng tư vào lời.
+
+- Không có khoá: dùng phần miễn phí, tối đa 3.000 ký tự mỗi ngày và có hôm hết sớm vì dùng chung với mọi người. Khi bị báo hết thì dừng, không gọi lại liên tục (mạng sẽ bị chặn).
+- Có khoá: `export VIENEU_API_KEY=...` trong `~/.zshrc`. Chủ kênh tự tạo tài khoản và khoá; không dán khoá vào phim, vào repo hay vào khung chat.
+- Được dùng trong video kiếm tiền, không cần ghi nguồn. Không được lấy tiếng này để nhân bản sang mô hình khác.
 
 ## Xem ảnh, tìm các lỗi này
 
 - Tắt tiếng vẫn hiểu chuyện gì đang hỏng và được sửa ra sao.
 - Thứ đang được nói tới to, rõ, không bị chữ che, không bị cắt ở mép.
+- Đúng các nguyên tắc ở cuối [references/scene.md](references/scene.md).
 - Không gì lơ lửng hay xuyên qua nhau; chân Mận chạm đất, không đứng trong đống đất.
 - Hai chất lỏng không chồng lên nhau: hiện cái này thì ẩn cái kia.
 - Vật liệu mềm thì trùng xuống, vật nặng thì rơi và nảy; không gì tự nhiên xuất hiện.

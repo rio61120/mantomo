@@ -29,7 +29,7 @@ Bốn vòng khoảng 60 giây, tám vòng khoảng 120 giây. Giữa phim chen m
   "title": "Cái hố giữa sân thành hồ cá",
   "music": "lang-xa",
   "lines": [
-    {"id": "dao", "say": "Nếu bạn đào một cái hố giữa sân...", "feel": "bright", "term": "hồ cá"}
+    {"id": "dao", "say": "Nếu bạn đào một cái hố giữa sân...", "term": "hồ cá"}
   ],
   "sources": ["điều đã kiểm chứng: đường dẫn"]
 }
@@ -38,6 +38,5 @@ Bốn vòng khoảng 60 giây, tám vòng khoảng 120 giây. Giữa phim chen m
 | Trường | Giá trị |
 |---|---|
 | `id` | tên ngắn không dấu, `scene.py` gọi câu bằng tên này |
-| `feel` | `plain` (mặc định), `bright` cho mở và kết, `panic` cho chỗ hỏng nặng |
 | `term` | cụm chữ có trong câu, hiện trọn cụm màu vàng; chỉ dùng cho tên kỹ thuật và thành phẩm |
 | `music` | `lang-xa` ấm và chậm, `tung-tang` tưng tửng |

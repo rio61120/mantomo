@@ -40,7 +40,7 @@ def main(command, film):
     if not PYTHON.is_file() or not blender().is_file():
         sys.exit(f"chưa cài: python3 {ROOT / 'scripts' / 'setup.py'}")
     if command == "voice":
-        return run(PYTHON, ROOT / "scripts" / "voice.py", film, EAR, env={**env, "HF_HUB_OFFLINE": "1"}, show=lambda s: ": " in s and "rõ" in s or s.startswith(("tổng", "câu")))
+        return run(PYTHON, ROOT / "scripts" / "voice.py", film, EAR, env=env)
     if not (film / "voice" / "timing.json").is_file():
         sys.exit("chưa có giọng đọc: chạy lệnh voice trước")
     frames = film / "build" / f"{command}-{state(film)}"

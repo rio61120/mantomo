@@ -2,6 +2,7 @@
 import math
 import random
 
+import bmesh
 import bpy
 import numpy as np
 from mathutils import Matrix, Vector
@@ -9,7 +10,7 @@ from mathutils import Matrix, Vector
 from look import mat
 from shapes import bevel, box, carve, cutter, inside, lathe, leaves, link, mesh, pipe, scatter
 from shared import ASSETS, FPS
-from stage import frame, grow, key, show, signs
+from stage import frame, grow, hide, key, show, signs, sound
 
 
 # ---------- đất và thứ đổ vào hố ----------
@@ -238,6 +239,82 @@ def burst(at, to, t, count=14, size=(0.03, 0.09), material="clod", high=0.7, dur
         key(o, "rotation_euler", [rnd.uniform(-5, 5) for _ in range(3)], t0 + dur)
         if until:
             show(o, until, False)
+
+
+def _solid(o, name):
+    """Bản sao tĩnh của vật đúng hình dáng ở khung hiện tại."""
+    data = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    data.transform(o.matrix_world)
+    return link(name, data)
+
+
+def shatter(o, t, pieces=10, onto=(), push=(0, 0, 0), dur=2.0, seed=1):
+    """Vật `o` gãy ở giây t thành `pieces` mảnh, rơi theo trọng lực rồi nằm lại; pieces=1 là cả vật sập nguyên khối.
+    onto: những vật đỡ mảnh rơi, thường là [đất]; push: vận tốc bị hất ban đầu, mét mỗi giây. Gọi sau khi đã đặt mọi chuyển động của `onto`."""
+    scene, rnd, start = bpy.context.scene, random.Random(seed), frame(t)
+    scene.frame_set(start)
+    whole = _solid(o, "whole")
+    low, high = (Vector(f(v.co[i] for v in whole.data.vertices) for i in range(3)) for f in (min, max))
+    hearts = [Vector([rnd.uniform(a, b) for a, b in zip(low, high)]) for _ in range(pieces)]
+    shards = []
+    for heart in hearts:      # mỗi mảnh là phần gần tâm của nó hơn mọi tâm khác
+        b = bmesh.new()
+        b.from_mesh(whole.data)
+        for other in hearts:
+            if other is not heart:
+                cut = bmesh.ops.bisect_plane(b, geom=[*b.verts, *b.edges, *b.faces], plane_co=(heart + other) / 2, plane_no=other - heart, clear_outer=True)
+                bmesh.ops.holes_fill(b, edges=[e for e in cut["geom_cut"] if isinstance(e, bmesh.types.BMEdge)])
+        if b.faces:
+            data = whole.data.copy()
+            b.to_mesh(data)
+            middle = sum((v.co for v in data.vertices), Vector()) / len(data.vertices)
+            data.transform(Matrix.Translation(-middle))
+            shards.append(link("shard", data, middle))
+        b.free()
+    pane = box((40, 0.1, 40), (0, min(low.y, 0) - 0.05, 0), None, edge=0)      # không mảnh nào rơi ra trước mặt cắt
+    floor = [pane, *(_solid(x, "floor") for x in onto)]
+    hide(o, t)
+    sound("crack", t)
+
+    bpy.ops.rigidbody.world_add()
+    world = scene.rigidbody_world
+    world.collection = bpy.data.collections.new("falling")
+    world.substeps_per_frame, world.solver_iterations = 20, 30
+    last = start + round(dur * FPS)
+    world.point_cache.frame_start, world.point_cache.frame_end = start - 2, last
+    for x in (*shards, *floor):
+        world.collection.objects.link(x)
+        body = x.rigid_body
+        body.type, body.collision_shape = ("ACTIVE", "CONVEX_HULL") if x in shards else ("PASSIVE", "MESH")
+        body.friction, body.restitution, body.use_margin, body.collision_margin = 0.8, 0.12, True, 0.002
+    for x in shards:      # hai khung đầu do mốc điều khiển: chúng cho mảnh vỡ vận tốc ban đầu
+        body, home = x.rigid_body, x.location.copy()
+        body.mass = max(0.05, x.dimensions.x * x.dimensions.y * x.dimensions.z * 600)
+        speed = Vector(push) + Vector([rnd.uniform(-0.25, 0.25) for _ in range(3)])
+        for f, on in ((start - 2, True), (start, False)):
+            body.kinematic = on
+            body.keyframe_insert("kinematic", frame=f)
+            x.location = home + speed * (f - start) / FPS
+            x.keyframe_insert("location", frame=f)
+    paths = {x: [] for x in shards}
+    for f in range(start - 2, last + 1):
+        scene.frame_set(f)
+        for x in shards:
+            paths[x].append(x.matrix_world.copy())
+    bpy.ops.rigidbody.world_remove()
+    for x in (whole, *floor):
+        bpy.data.objects.remove(x)
+    for x in shards:
+        x.animation_data_clear()
+        x.rotation_mode = "QUATERNION"
+        for f, m in enumerate(paths[x][2:], start):
+            x.location, turn = m.to_translation(), m.to_quaternion()
+            turn.make_compatible(x.rotation_quaternion)
+            x.rotation_quaternion = turn
+            x.keyframe_insert("location", frame=f)
+            x.keyframe_insert("rotation_quaternion", frame=f)
+        show(x, t)
+    return shards
 
 
 def sign(text, at, t, until, size=0.16):

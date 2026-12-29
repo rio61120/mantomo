@@ -32,7 +32,7 @@
     "tarp":     {"colors": ["#121417", "#22262b"], "rough": 0.32, "scale": 3.5, "bump": 0.9},
     "clay":     {"colors": ["#5d3420", "#8a5433"], "rough": 0.6, "scale": 5, "bump": 0.15},
     "water":    {"colors": ["#1f7f93", "#2b95a6"], "rough": 0.04, "alpha": 0.3, "scale": 3, "bump": 0.12},
-    "murky":    {"colors": ["#5f7a26", "#7f9434"], "rough": 0.1, "alpha": 0.8, "scale": 3, "bump": 0.1},
+    "murky":    {"colors": ["#5f7a26", "#7f9434"], "rough": 0.1, "alpha": 0.6, "scale": 3, "bump": 0.1},
     "glass":    {"colors": ["#9fd3cc", "#b4e0da"], "rough": 0.02, "alpha": 0.1, "scale": 1, "bump": 0},
     "orange":   {"colors": ["#d9480f", "#f0701e"], "rough": 0.35, "scale": 9, "bump": 0},
     "crack":    {"colors": ["#0c0805", "#150e08"], "rough": 1, "scale": 5, "bump": 0},
