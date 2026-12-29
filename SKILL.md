@@ -16,7 +16,7 @@ Thư mục `films/<tên>/` ở nơi đang làm việc:
 - `film.json`: lời đọc, thuật ngữ, nhạc, nguồn kiểm chứng
 - `scene.py`: dựng hình, chuyển động, góc máy
 
-Mẫu đầy đủ để bắt chước: [examples/ho-ca](examples/ho-ca). Đọc cả hai tệp trước khi viết phim đầu tiên.
+Mẫu đầy đủ để bắt chước: [examples/san-gach](examples/san-gach). Đọc cả hai tệp trước khi viết phim đầu tiên.
 
 ## Các bước
 
@@ -25,13 +25,20 @@ Mẫu đầy đủ để bắt chước: [examples/ho-ca](examples/ho-ca). Đọ
 | Bước | Việc | Xong khi |
 |---|---|---|
 | 1. Kiểm chứng | Tra từng giải pháp kỹ thuật, ghi nguồn vào `sources` | mỗi câu "Thế là" đều có nguồn |
-| 2. Kịch bản | Viết `film.json` theo [references/script.md](references/script.md). Chủ kênh đưa sẵn lời thì [góp ý và sửa cho ra giọng người](references/script.md#góp-ý-lời) trước, không đọc giọng ngay | **chủ kênh duyệt lời** |
-| 3. Giọng | `$M voice films/<tên>` ([giọng đọc](#giọng-đọc)) | không câu nào bị báo "nghe lại" |
-| 4. Dựng cảnh | Viết `scene.py` theo [references/scene.md](references/scene.md), `$M stills films/<tên>` | bạn đã xem `stills.jpg` và sửa hết lỗi trong danh sách dưới; mỗi dòng `LƯU Ý` máy in ra đã được sửa hoặc có lý do để giữ |
-| 5. Xem chuyển động | Phim từ 60 giây: dựng cảnh cho ba, bốn câu đầu rồi `$M draft films/<tên> 4`, chủ kênh ưng mới dựng tiếp. Xong thì `$M draft films/<tên>` | **chủ kênh xem `draft.mp4` và duyệt** |
-| 6. Bản cuối | `$M render films/<tên>` | `final.mp4` đủ hình, đủ tiếng |
+| 2. Kịch bản | Viết `film.json` theo [references/script.md](references/script.md). Chủ kênh đưa sẵn kịch bản thì coi như đã duyệt: dùng nguyên văn, làm tiếp luôn; chỉ [góp ý lời](references/script.md#góp-ý-lời) khi được nhờ | có kịch bản của chủ kênh, hoặc **chủ kênh duyệt lời** bạn viết |
+| 3. Giọng | `$M voice films/<tên>` ([giọng đọc](#giọng-đọc)) | đủ các câu; câu bị báo "nghe lại" thì ghi vào báo cáo cuối, không dừng |
+| 4. Dựng cảnh | Viết `scene.py` theo [references/scene.md](references/scene.md), `$M stills films/<tên>` | bạn đã xem `stills.jpg` và sửa hết lỗi trong danh sách dưới; mỗi dòng `LƯU Ý` máy in ra đã được sửa hoặc có lý do để giữ. Sửa xong thì chạy lại `stills` và xem lại, tới khi sạch lỗi |
+| 5. Bản cuối | `$M render films/<tên>`, chạy nền vì mất khoảng một phút cho mỗi giây phim | `final.mp4` đủ hình, đủ tiếng; bạn đã xem ảnh trích đều cả phim để soát chuyển động |
 
-Sửa phim cũ: sửa tệp rồi chạy lại từ bước tương ứng. Đổi một câu thì cả đoạn chứa nó được đọc lại.
+Từ lúc có kịch bản, làm một mạch từ bước 3 tới bước 5, không dừng xin duyệt. Chỉ dừng hỏi khi: kịch bản sai kỹ thuật, thiếu công cụ để vẽ đúng nguyên lí, hoặc hết lượt đọc giọng. Cuối cùng báo một lần: phim ở đâu, chỗ nào còn ngờ.
+
+Trước khi `render`, đọc lại `scene.py` và rà các chuyển động mà ảnh tĩnh không cho thấy: vật bay đi đâu, có xuyên qua nhau không, xong trước khi cắt cảnh chưa. Sót lỗi ở đây là phải dựng lại cả bản cuối.
+
+<!-- NHÁP đang tắt để chủ kênh thử làm thẳng bản cuối (từ 2026-12-29). Mở lại thì trả dòng này vào bảng trước "Bản cuối", đổi Bản cuối thành bước 6, và bỏ đoạn "làm một mạch" ở trên:
+| 5. Xem chuyển động | Phim từ 60 giây: dựng cảnh cho ba, bốn câu đầu rồi `$M draft films/<tên> 4`, chủ kênh ưng mới dựng tiếp. Xong thì `$M draft films/<tên>` | **chủ kênh xem `draft.mp4` và duyệt** |
+-->
+
+Sửa phim cũ: sửa tệp rồi chạy lại từ bước tương ứng. Đổi một câu thì cả đoạn chứa nó được đọc lại. Chỉ đổi các dòng `sound(...)`, `hush(...)` thì `render` dùng lại hình cũ và chỉ trộn lại tiếng.
 
 ## Giọng đọc
 
@@ -52,6 +59,6 @@ Một giọng duy nhất cho mọi phim: **Trí Phương** của VieNeu. Giọng
 
 ## Giới hạn
 
-- Một Mận, mười dáng có sẵn, không nhép miệng: Mận phản ứng, không đối thoại.
+- Một Mận, mười bốn dáng có sẵn, không nhép miệng: Mận phản ứng, không đối thoại.
 - Phong cách nằm trong `assets/look.json`. Chỉ đổi khi chủ kênh yêu cầu, vì mọi phim sau đều đổi theo.
 - Lời, hình và đề tài tự làm; không chép kịch bản của kênh khác, không dùng logo thật.

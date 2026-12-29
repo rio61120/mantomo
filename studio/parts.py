@@ -1,6 +1,7 @@
 """Bộ phận dựng sẵn cho cảnh mặt cắt: đất, nước, lớp lót, sân nhà Việt Nam, cây, mũi tên, vết nứt, bảng chữ."""
 import math
 import random
+from types import SimpleNamespace
 
 import bmesh
 import bpy
@@ -126,6 +127,119 @@ def yard(back=7.0, width=11.0):
         potted((x, back - 0.45, 0), 0.34, bloom, seed=i)
     tree((-4.9, back + 1.6, 0), 4.6)
     palm((4.7, back + 0.9, 0), 3.4)
+
+
+# ---------- phòng trong nhà ----------
+def room(width=4.4, deep=3.2, high=2.6, upstairs=False, top="ceramic", glue="mortar"):
+    """Phòng cắt đôi ở y = 0, không trần; mặt gạch ở z = 0, dưới là vữa rồi bê tông cốt thép (vẽ dày hơn thật cho dễ thấy). Đã kèm đất và sân, không gọi ground() hay yard() nữa.
+    upstairs: phòng ở tầng lầu, bên dưới là căn phòng tầng trệt; top, glue: vật liệu gạch và vữa. Trả về: tiles[hàng][cột] (hàng 0 ở mặt cắt, cột 0 ở bên trái; cạnh viên 0,4 m), mortar, slab, walls, glass (kính cửa sổ), earth, calendar (chỗ treo lịch cho days)."""
+    side, tile, bed, base, wall = 0.4, 0.04, 0.06, 0.22, 0.16
+    columns, rows = round(width / side), round(deep / side)
+    width, deep = columns * side, rows * side
+    under, outer, storey = -(tile + bed + base), width + 2 * wall, 2.9 if upstairs else 0
+
+    around = set(bpy.data.objects)
+    hollow = 0.12 if upstairs else -under
+    recess = cutter(box((outer, deep + wall + 1, hollow + 1), (0, (deep + wall - 1) / 2, (1 - hollow) / 2), None, edge=0))
+    earth = ground(cuts=[recess])
+    yard()
+    if upstairs:
+        box((outer, deep + wall, 0.12), (0, (deep + wall) / 2, -0.06), "concrete", edge=0)
+        _walls(width, deep, storey + under, wall)
+        for o in set(bpy.data.objects) - around:      # cả sân lùi xuống một tầng
+            if not o.parent:
+                o.location.z -= storey
+
+    slab = box((outer, deep + wall, base), (0, (deep + wall) / 2, under + base / 2), "concrete", edge=0)
+    for i in range(columns + 1):
+        rod = pipe([(-width / 2 + i * side, -0.006, under + 0.09), (-width / 2 + i * side, deep, under + 0.09)], 0.022, "rebar", rounded=False)
+        rod.data.transform(_shift(*-slab.location))
+        rod.parent = slab
+    mortar = box((width, deep, bed), (0, deep / 2, -tile - bed / 2), glue, edge=0)
+    tiles = [[box((side - 0.004, side - 0.004, tile), (-width / 2 + (c + 0.5) * side, (r + 0.5) * side, -tile / 2), top, 0.004) for c in range(columns)] for r in range(rows)]
+    walls, glass = _walls(width, deep, high, wall, under + base)
+    return SimpleNamespace(tiles=tiles, mortar=mortar, slab=slab, walls=walls, glass=glass, earth=earth, calendar=(-width * 0.24, deep, high * 0.66))
+
+
+def _walls(width, deep, high, wall, foot=0.0):
+    """Tường sau có cửa sổ và hai tường bên, đứng từ `foot`; đầu cắt ở y = 0 lộ gạch. Trả về [sau, trái, phải] và tấm kính."""
+    back = box((width + 2 * wall, wall, high - foot), (0, deep + wall / 2, (high + foot) / 2), "plaster", edge=0)
+    x, z, w, h = width * 0.2, high * 0.58, 1.3, high * 0.44
+    carve(back, cutter(box((w, 1, h), (x, deep, z), None, edge=0)))
+    for at, size in (((x - w / 2, z), (0.07, h + 0.07)), ((x + w / 2, z), (0.07, h + 0.07)), ((x, z), (0.05, h)), ((x, z - h / 2), (w + 0.07, 0.07)), ((x, z + h / 2), (w + 0.07, 0.07))):
+        box((size[0], wall + 0.06, size[1]), (at[0], deep + wall / 2, at[1]), "white")
+    glass = box((w, 0.01, h), (x, deep + wall / 2, z), "glass", edge=0)
+    sides = []
+    for q in (-1, 1):
+        sides.append(box((wall, deep, high - foot), (q * (width + wall) / 2, deep / 2, (high + foot) / 2), "plaster", edge=0))
+        box((wall - 0.05, 0.02, high - foot - 0.03), (q * (width + wall) / 2, 0.006, (high + foot) / 2), "brick", edge=0)
+    return [back, *sides], glass
+
+
+# ---------- thời tiết và thời gian ----------
+def rain(t, until, x=(-5.5, 5.5), y=(0.1, 6.8), floor=0.0, seed=3):
+    """Mưa từ giây t tới giây until trong vùng x, y, có tiếng. Có room() thì cho y bắt đầu sau tường để mưa không rơi vào phòng."""
+    rnd, loop, speed, high = random.Random(seed), 2.0, 9.0, 6.0
+    for strip in range(12):
+        left, near = x[0] + (x[1] - x[0]) * (strip % 6) / 6, y[0] + (y[1] - y[0]) * (strip // 6) / 2
+        v, f = [], []
+        for _ in range(int(16 * (x[1] - x[0]) / 6 * (y[1] - y[0]) / 2)):
+            px, py, pz = left + rnd.random() * (x[1] - x[0]) / 6, near + rnd.random() * (y[1] - y[0]) / 2, rnd.random() * loop
+            for k in range(int(high / loop) + 1):      # lặp lại theo chiều cao để rơi hết một vòng thì khớp
+                z = floor + pz + k * loop
+                f.append(tuple(range(len(v), len(v) + 4)))
+                v += [(px - 0.006, py, z), (px + 0.006, py, z), (px + 0.006, py, z + 0.22), (px - 0.006, py, z + 0.22)]
+        o = mesh("rain", v, f, "rain")
+        act(o, t, until - t, ends=False)
+        show(o, t)
+        for n in range(frame(t), frame(until) + 1):
+            key(o, "location", (0, 0, -((n / FPS - t) * speed % loop)), (n - 1) / FPS)
+        show(o, until, False)
+    long = 2.0      # shower.ogg dài hai giây, hai đầu nhỏ dần: xếp gối nhau cho đủ cơn mưa
+    count = max(1, math.ceil((until - t - 0.5) / (long - 0.5)))
+    for i in range(count):
+        sound("shower", t + i * max(0, until - t - long) / max(1, count - 1), 3)
+
+
+calendars = {}
+
+
+def days(t, dur, at=None, count=7, size=0.55):
+    """Lịch bloc lật `count` tờ trong `dur` giây: thời gian trôi mà nắng không đổi. at: chỗ treo trên tường (`room().calendar`); bỏ trống thì lịch treo trên cọc giữa sân.
+    Gọi lại cùng một chỗ thì lật tiếp từ tờ đang hiện."""
+    spot = at or (-1.6, 1.2, 1.15)
+    x, y, z = spot
+    if spot not in calendars:
+        if not at:
+            box((0.09, 0.09, z + size * 0.75), (x, y + 0.075, (z + size * 0.75) / 2), "wood")
+        box((size * 1.12, 0.03, size * 1.4), (x, y - 0.015, z), "wood")
+        box((size, 0.05, size * 0.2), (x, y - 0.05, z + size * 0.54), "ceramic")
+        calendars[spot] = [1, []]
+    first, pages = calendars[spot]
+    top, thick = z + size * 0.44, 0.004
+    fresh = []
+    for day in range(first + len(pages), first + count + 1):      # tờ cuối của lần trước nằm lại, lần này lật nó đầu tiên
+        page = box((size, thick / 2, size), (x, 0, top), "white", edge=0)
+        page.data.transform(_shift(0, 0, -size / 2))
+        word = _word(str(day), size * 0.62, "sign")
+        word.location, word.rotation_euler, word.parent = (0, -thick / 2, -size * 0.55), (math.pi / 2, 0, 0), page
+        fresh.append(page)
+    if pages:      # xấp mới chỉ có mặt từ giây t, để không che những tờ của lần trước
+        key(pages[0], "location", pages[0].location.y, t - 1 / FPS, index=1)
+        for page in fresh:
+            show(page, t)
+    pages = pages + fresh
+    for i, page in enumerate(pages):
+        key(page, "location", y - 0.032 - (len(pages) - i) * thick, t, index=1)
+    step = dur / count
+    act(pages[-1], t, dur)
+    for i, page in enumerate(pages[:-1]):
+        key(page, "rotation_euler", (0, 0, 0), t + i * step)
+        key(page, "rotation_euler", (-2.7, 0, 0), t + (i + 0.85) * step)
+        hide(page, t + (i + 0.9) * step)
+    for i in range(max(1, round(dur / 0.4))):
+        sound("rustle", t + i * 0.4, -8)
+    calendars[spot] = [first + count, pages[-1:]]
 
 
 def cloud(at, radius, count, seed):
@@ -322,13 +436,19 @@ def shatter(o, t, pieces=10, onto=(), push=(0, 0, 0), dur=2.0, seed=1):
     return shards
 
 
-def sign(text, at, t, until, size=0.16):
-    """Bảng chữ nhỏ ghi số đo hoặc tên, quay mặt về máy quay."""
+def _word(text, size, material):
+    """Chữ nổi nằm phẳng, tâm ở gốc."""
     data = bpy.data.curves.new("sign", "FONT")
     data.body, data.size, data.align_x, data.align_y, data.extrude = text, size, "CENTER", "CENTER", 0.002
     data.font = bpy.data.fonts.load(str(ASSETS / "fonts" / "Baloo2-ExtraBold.ttf"), check_existing=True)
-    data.materials.append(mat("ink"))
-    word = link("sign", data, (0, 0, 0.02))
+    data.materials.append(mat(material))
+    return link("sign", data)
+
+
+def sign(text, at, t, until, size=0.16):
+    """Bảng chữ nhỏ ghi số đo hoặc tên, quay mặt về máy quay."""
+    word = _word(text, size, "ink")
+    word.location.z = 0.02
     bpy.context.view_layer.update()
     plate = bevel(box((word.dimensions.x + size, size * 1.5, 0.02), at, "sign", edge=0), size * 0.3)
     word.parent = plate

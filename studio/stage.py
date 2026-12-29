@@ -4,14 +4,17 @@ import math
 from pathlib import Path
 
 import bpy
+import numpy as np
 from bpy_extras.object_utils import world_to_camera_view
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 from shapes import link
 from shared import ASSETS, FPS, LOOK, bare
 
-timing, shots, sounds, signs, acts = {}, [], [], [], []
+timing, shots, sounds, hushes, signs, acts = {}, [], [], [], [], []
 SEEN, IDLE = 0.4, 2.0      # giây: kết quả phải còn trên hình bao lâu trước khi cắt; một cảnh được đứng yên bao lâu
+NECK = Vector((0, 0, 0.733))      # khớp cổ của Mận khi đứng
+HELD = ("shock", "think")      # tay đang chạm đầu: đầu không xoay riêng được
 SMALL = 0.25      # mét: hạt, đất vụn nhỏ hơn mức này thì không cần chờ xong
 
 
@@ -99,6 +102,20 @@ def grow(o, t, dur=0.6):
     key(o.data, "bevel_factor_end", 1.0, t + dur)
 
 
+def squeeze(o, t, ratio, dur=1.0, axis="x", keep=0):
+    """Vật co, nở hoặc bị ép theo một trục của nó tới `ratio` lần bề dài lúc dựng: 0.9 là co, 1.05 là nở, 1 là về như cũ.
+    keep: chỗ đứng yên; -1 là đầu nhỏ (trái, trước, dưới), 0 là tâm, 1 là đầu lớn (phải, sau, trên)."""
+    i = "xyz".index(axis)
+    along = [v.co[i] for v in o.data.vertices] if o.type == "MESH" else [p.co[i] for s in o.data.splines for p in (*s.points, *s.bezier_points)]
+    low, high = min(along), max(along)
+    pin = (low + (high - low) * (keep + 1) / 2) * (o.scale[i] - ratio)
+    act(o, t, dur)
+    key(o, "scale", o.scale[i], t, index=i)
+    key(o, "location", o.location.copy(), t)
+    key(o, "scale", ratio, t + dur, index=i)
+    key(o, "location", o.location + o.rotation_euler.to_matrix() @ Vector([pin * (k == i) for k in range(3)]), t + dur)
+
+
 def dig(cut, t, dur):
     """Cái hố sâu dần. cut là khối đã đưa vào ground(cuts=...)."""
     act(cut, t, dur)
@@ -111,6 +128,13 @@ def sound(name, t, db=0):
     if not (ASSETS / "sfx" / f"{name}.ogg").is_file():
         raise ValueError(f"không có tiếng '{name}'; có: {', '.join(sorted(p.stem for p in (ASSETS / 'sfx').glob('*.ogg')))}")
     sounds.append({"name": name, "at": max(0, t), "db": db})
+
+
+def hush(t, until):
+    """Nhạc nền im bặt ở giây t, vào lại ở giây until; lời và tiếng động vẫn chạy. Trước cú hỏng lớn: hush(nổ - 0.5, T("câu Thế là"))."""
+    if until <= t:
+        raise ValueError(f"hush: nhạc vào lại ở giây {until:.1f} phải sau lúc tắt {t:.1f}")
+    hushes.append([max(0, t), until])
 
 
 # ---------- Mận ----------
@@ -135,9 +159,62 @@ def pose(o, t, name, dur=0.16):
     if old == name:
         return
     act(o, t, dur, ends=False)
+    if name in HELD:
+        gaze(o, t, None, dur)
     for u, v in ((0, 0.0), (0.7, 1.08), (1, 1.0)):
         key(keys[old], "value", 1 - v, t + dur * u)
         key(keys[name], "value", v, t + dur * u)
+
+
+def gaze(o, t, name, dur):
+    """Chuyển từ hướng nhìn riêng đang có sang hướng `name`; None là để đầu theo dáng."""
+    keys = o.data.shape_keys.key_blocks
+    for k, v in ((o.get("gaze"), 0.0), (name, 1.0)):
+        if k:
+            key(keys[k], "value", 1 - v, t)
+            key(keys[k], "value", v, t + dur)
+    o["gaze"] = name or ""
+
+
+def turned(a):
+    return Matrix.Rotation(a, 3, "Z")
+
+
+def look(o, t, point, dur=0.25):
+    """Mận quay đầu và người về phía `point`. Gọi sau pose() của dáng đang dùng; ngồi thì chỉ quay đầu, dáng có tay ôm đầu thì chỉ quay người."""
+    keys, group = o.data.shape_keys.key_blocks, o.vertex_groups["head"].index
+    head = np.array([v.index for v in o.data.vertices if any(g.group == group for g in v.groups)])
+
+    def dots(name):
+        v = np.empty(len(o.data.vertices) * 3, np.float32)
+        keys[name].data.foreach_get("co", v)
+        return v.reshape(-1, 3).astype(float)
+
+    base, now = dots("stand"), dots(o["pose"])
+    a, b = base[head], now[head]
+    u, _, w = np.linalg.svd((a - a.mean(0)).T @ (b - b.mean(0)))      # dáng này đang xoay đầu thế nào so với lúc đứng
+    tilt = Matrix((w.T @ np.diag((1, 1, np.sign(np.linalg.det(w.T @ u.T)))) @ u.T).tolist())
+    middle = Vector(b.mean(0))
+    neck, front = middle + tilt @ (NECK - Vector(a.mean(0))), tilt @ Vector((0, -1, 0))
+
+    facing, side = o.rotation_euler.z, math.atan2(front.x, -front.y)
+    way = Vector(point) - (o.location + turned(facing) @ middle)
+    need = math.remainder(math.atan2(way.x, -way.y) - facing - side, math.tau)
+    most = math.radians(60 if o["pose"] == "sit" else 40)
+    neck_turn = 0 if o["pose"] in HELD else max(-most, min(most, side + need * (1 if o["pose"] == "sit" else 0.6))) - side
+    act(o, t, dur, ends=False)
+    if o["pose"] != "sit":
+        key(o, "rotation_euler", facing, t, index=2)
+        key(o, "rotation_euler", facing + need - neck_turn, t + dur, index=2)
+    if o["pose"] in HELD:
+        return
+    rise = max(-0.45, min(0.4, math.atan2(way.z, math.hypot(way.x, way.y))))
+    turn = turned(side + neck_turn) @ Matrix.Rotation(-rise, 3, "X") @ tilt.transposed()
+    pivot = np.array(neck)
+    base[head] += (b - pivot) @ np.array(turn).T + pivot - b
+    k = o.shape_key_add(name="look", from_mix=False)
+    k.data.foreach_set("co", base.astype(np.float32).ravel())
+    gaze(o, t, k.name, dur)
 
 
 def shovel(o, t, hits=4, beat=0.62):

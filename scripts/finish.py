@@ -62,7 +62,15 @@ def load(path):
     return soxr.resample(w.mean(1), rate, RATE)
 
 
-def mix(film, folder, sounds, seconds, out):
+def hushed(tune, hushes):
+    """Tắt nhạc trong từng khoảng [từ giây, tới giây]: tắt nhanh, vào lại êm."""
+    at = np.arange(len(tune)) / RATE
+    for t, until in hushes:
+        tune = tune * np.interp(at, [t - 0.06, t, until, until + 0.35], [1, 0, 0, 1]).astype(np.float32)
+    return tune
+
+
+def mix(film, folder, sounds, hushes, seconds, out):
     total = np.zeros(int(seconds * RATE) + 1, np.float32)
 
     def add(w, t, db):
@@ -75,7 +83,7 @@ def mix(film, folder, sounds, seconds, out):
     tune = load(ASSETS / "music" / f"{film.get('music', 'lang-xa')}.ogg")
     tune = np.tile(tune, int(len(total) / len(tune)) + 1)[:len(total)]
     tune[-RATE:] *= np.linspace(1, 0, RATE)
-    add(tune, 0, level["music_db"])
+    add(hushed(tune, hushes), 0, level["music_db"])
     for s in sounds:
         add(load(ASSETS / "sfx" / f"{s['name']}.ogg"), s["at"], s["db"] - 9)
     soundfile.write(out, np.tanh(total), RATE, subtype="PCM_16")
@@ -95,7 +103,7 @@ def video(film, folder, frames, caps, build, out, seconds):
     want = round(seconds * FPS)
     if len(frames) != want:
         sys.exit(f"thiếu khung hình: có {len(frames)}, cần {want}; chạy lại lệnh render")
-    mix(film, folder, build["sounds"], seconds, out.with_suffix(".wav"))
+    mix(film, folder, build["sounds"], build["hushes"], seconds, out.with_suffix(".wav"))
     w, h = Image.open(frames[0]).size
     pipe = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", str(FPS), "-i", "-", "-i", str(out.with_suffix(".wav")),
                              "-vf", "pad=ceil(iw/2)*2:ceil(ih/2)*2", "-c:v", "libx264", "-crf", "17", "-preset", "slow", "-pix_fmt", "yuv420p",

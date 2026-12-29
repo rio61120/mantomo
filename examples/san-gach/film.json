@@ -1,0 +1,17 @@
+{
+  "title": "Cái sân gạch không lún",
+  "music": "tung-tang",
+  "lines": [
+    {"id": "lat", "say": "Nếu bạn lát gạch thẳng lên nền đất, sân nhìn phẳng lì."},
+    {"id": "mua", "say": "Nhưng mưa xuống, đất mềm ra, gạch lún cái cao cái thấp."},
+    {"id": "da", "say": "Thế là bạn đào lớp đất mềm đi, đổ đá dăm vào rồi đầm thật chặt."},
+    {"id": "mong", "say": "Đây là lớp móng đá dăm.", "term": "móng đá dăm"},
+    {"id": "thu", "say": "Mưa nữa, nước lọt qua kẽ đá, gạch vẫn nằm yên."},
+    {"id": "xong", "say": "Xin chúc mừng, bạn vừa lát xong một cái sân gạch.", "term": "sân gạch"}
+  ],
+  "sources": [
+    "Nước làm nền đất và lớp rời yếu đi, mềm đi: FHWA NHI-05-037, https://www.fhwa.dot.gov/engineering/geotech/pubs/05037/03a.cfm",
+    "Bỏ đất đắp không đạt, làm móng bằng đá dăm đầm chặt: JLC, https://www.jlconline.com/deck-builder/installing-pavers_o/",
+    "Đá dăm đầm chặt vẫn thoát nước: Fine Homebuilding, https://www.finehomebuilding.com/2005/05/01/a-concrete-paver-patio-from-the-bottom-up"
+  ]
+}

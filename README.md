@@ -20,10 +20,15 @@ Giọng đọc là Trí Phương của VieNeu, chạy trên máy chủ của h�
 Nói với Claude: "Làm phim mantomo về cái giếng". Hoặc chạy phim mẫu:
 
 ```bash
-python3 scripts/mantomo.py voice examples/ho-ca
-python3 scripts/mantomo.py draft examples/ho-ca 3      # chỉ ba câu đầu
-python3 scripts/mantomo.py draft examples/ho-ca
+python3 scripts/mantomo.py voice examples/san-gach
+python3 scripts/mantomo.py stills examples/san-gach      # mỗi cảnh một ảnh
+python3 scripts/mantomo.py render examples/san-gach      # bản cuối
 ```
+
+<!-- NHÁP đang tắt; mở lại thì trả hai dòng này vào khối lệnh trên, trước dòng render:
+python3 scripts/mantomo.py draft examples/san-gach 3      # chỉ ba câu đầu
+python3 scripts/mantomo.py draft examples/san-gach
+-->
 
 ## Trong repo
 
@@ -33,4 +38,4 @@ python3 scripts/mantomo.py draft examples/ho-ca
 | `studio/` | phần chạy trong Blender: ánh sáng, vật liệu, bộ phận dựng sẵn, máy quay |
 | `scripts/` | dòng lệnh, giọng đọc, ghép chữ và tiếng, cài đặt |
 | `assets/` | Mận, phông chữ, nhạc, tiếng động, `look.json`; [bản quyền](assets/LICENSES.md) |
-| `examples/ho-ca/` | phim mẫu 23 giây |
+| `examples/san-gach/` | phim mẫu 16 giây |

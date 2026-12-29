@@ -4,6 +4,8 @@
 
 Đèn, trời, vật liệu và máy quay đã có sẵn, không tự đặt.
 
+Mẫu ngắn nhất, đủ một vòng làm, hỏng, sửa rồi thử lại: [examples/san-gach](../examples/san-gach), gồm [scene.py](../examples/san-gach/scene.py) và [film.json](../examples/san-gach/film.json).
+
 ## Thời gian
 
 Không viết số giây cứng. Lấy mốc từ lời đọc, khi đọc lại câu thì hình tự theo:
@@ -28,11 +30,24 @@ Không viết số giây cứng. Lấy mốc từ lời đọc, khi đọc lại
 | `fill(hole, "water", rim=-1.6)` | nước, cát, bê tông trong hố; `rim` dưới đáy là đang rỗng |
 | `level(o, t, z, dur)` | mực của `fill` hay `lining` lên xuống tới cao độ `z` |
 
+## Phòng trong nhà
+
+| | |
+|---|---|
+| `r = room(rộng=4.4, sâu_vào=3.2, cao=2.6)` | phòng cắt đôi, không trần, có tường và cửa sổ; mặt gạch ở z = 0, dưới là vữa rồi bê tông cốt thép, vẽ dày hơn thật. Đã kèm đất và sân: không gọi `ground` hay `yard` nữa |
+| `room(upstairs=True)` | phòng ở tầng lầu, thấy cả phòng tầng trệt bên dưới; mặt đất lùi xuống z = -2,9 |
+| `r.tiles[hàng][cột]` | từng viên gạch 0,4 m; hàng 0 ở mặt cắt, cột 0 ở bên trái |
+| `room(top="glazed", glue="screed")` | vật liệu gạch và vữa: bộ này là gạch men sáng trên vữa đậm; mặc định là gạch đỏ nâu trên vữa vàng |
+| `r.mortar`, `r.slab`, `r.walls`, `r.glass`, `r.earth` | lớp vữa, sàn bê tông, ba bức tường [sau, trái, phải], kính cửa sổ, khối đất |
+| `r.calendar` | chỗ treo lịch trên tường, đưa vào `days(..., at=r.calendar)` |
+
 ## Khối
 
 `box(kích_thước, tâm, vật_liệu)`, `lathe([(bán_kính, cao), ...], chỗ, vật_liệu)`, `pipe(điểm, bán_kính, vật_liệu)`, `scatter(điểm, (nhỏ, lớn), vật_liệu)`, `leaves(...)`, `mesh(tên, đỉnh, mặt, vật_liệu)`, `potted(chỗ)`, `tree(chỗ)`, `palm(chỗ)`.
 
 Tên vật liệu lấy trong `assets/look.json`; thiếu thì thêm một dòng ở đó. Vật cần chi tiết thì ghép từ `lathe`, `pipe` và khối vát cạnh, đừng để một cái hộp trơn.
+
+Vật nhỏ (chuột máy tính, khoá kéo, bút bi): phóng lên rộng 2 đến 3 m, đặt trên bệ, giữ đúng tỉ lệ giữa các bộ phận. Trong phim đó Mận không còn là thước đo.
 
 ## Chuyển động
 
@@ -41,6 +56,7 @@ Tên vật liệu lấy trong `assets/look.json`; thiếu thì thêm một dòng
 | `drop(o, t)` | bộ phận cứng rơi vào chỗ, nảy nhẹ, có tiếng |
 | `grow(o, t)` | ống, dây, thanh thép dài dần |
 | `move(o, t, tới, dur, hop=0)` | đi, nhảy |
+| `squeeze(o, t, tỉ_lệ, dur, axis="x", keep=0)` | co, nở, bị ép theo một trục; `tỉ_lệ` tính theo bề dài lúc dựng (0.95 là co, 1 là về như cũ); `keep` là chỗ đứng yên: -1 đầu trái, trước, dưới; 0 tâm; 1 đầu phải, sau, trên |
 | `show(o, t)`, `hide(o, t)` | hiện, ẩn |
 | `key(o, "location", giá_trị, t)` | mọi chuyển động khác |
 | `burst(từ, tới, t)` | đất đá văng |
@@ -48,26 +64,55 @@ Tên vật liệu lấy trong `assets/look.json`; thiếu thì thêm một dòng
 | `crack(điểm, t)` | vết nứt lan |
 | `arrow(a, b, t, until)` | mũi tên lực |
 | `flow(điểm, t, until)` | giọt sáng chạy theo đường nước, khí |
+| `rain(t, until)` | mưa cả sân, có tiếng; có `room()` thì thêm `y=(3.5, 6.8)` để mưa ở sau tường, ở tầng lầu thêm `floor=-2.9` |
+| `days(t, dur, count=7)` | lịch bloc lật `count` tờ: thời gian trôi mà nắng không đổi. Không có `at` thì lịch treo trên cọc giữa sân; gọi lại cùng chỗ thì lật tiếp |
 | `ruler(a, b, "60 cm", t, until, side=(0.45, 0, 0))` | thước đo kẻ ngay trên vật, số đo đặt lệch về phía `side` |
 | `sign("NH3", chỗ, t, until)` | bảng tên, ký hiệu; tối đa một bảng trong khung, tính cả bảng của `ruler` |
 | `sound("dig", t)` | tiếng trong `assets/sfx`; mỗi thay đổi lớn nên có một tiếng |
+| `hush(t, until)` | nhạc im bặt ở giây `t`, vào lại ở giây `until` |
 
 ## Mận
 
-`me = man((x, y, 0), turn=0)`, rồi `pose(me, t, "shock")` với một trong: `stand cheer shock think point proud hold kneel dig_down dig_up`. `shovel(me, t, hits, beat)` là xúc đất. Mận có mặt lúc mở đầu, lúc hỏng nặng nhất và lúc khoe thành phẩm; ở các cảnh khác để công trình chiếm khung.
+`me = man((x, y, 0), turn=0)`, rồi `pose(me, t, "shock")` với một trong: `stand cheer shock think point proud hold kneel dig_down dig_up walk walk_2 sit lie`. `shovel(me, t, hits, beat)` là xúc đất.
+
+| | |
+|---|---|
+| đi bộ | đổi `walk` và `walk_2` mỗi 0,2 đến 0,3 giây, cùng lúc `move(me, t, tới, dur)`; xoay người theo hướng đi bằng `key(me, "rotation_euler", góc, t, index=2)` |
+| `pose(me, t, "sit")` | ngồi lên vật cao 0,18 m đặt ngay dưới người |
+| `pose(me, t, "lie")` | nằm ngửa ngủ, hông ở gốc, dài 1,3 m; `turn=-90` thì đầu ở bên phải khung |
+| `look(me, t, (x, y, z))` | quay đầu và người về phía điểm đó; gọi sau `pose` của dáng đang dùng. Ngồi thì chỉ quay đầu; `shock` và `think` có tay chạm đầu nên chỉ quay người |
+
+Mận có mặt lúc mở đầu, lúc hỏng nặng nhất và lúc khoe thành phẩm; ở các cảnh khác để công trình chiếm khung.
 
 ## Máy quay
 
-`shot(t, nhìn_vào, dist, az, el)` cắt sang góc mới từ giây `t`. Khung hình cao 0,72 × `dist`, rộng 0,4 × `dist`: công trình rộng 4 m cần `dist` ít nhất 11.
+`shot(t, nhìn_vào, dist, az, el)` cắt sang góc mới từ giây `t`. Khung hình cao 0,72 × `dist`, rộng 0,4 × `dist`: công trình rộng 4 m cần `dist` 12 đến 13 để không chạm mép.
 
 - Mỗi 1,5 đến 3 giây một góc; câu dài thì hai góc. Cảnh đầu bắt đầu ở giây 0.
-- Đổi rõ giữa hai góc liền nhau: `az` sang bên kia (từ 10 sang -12), hoặc đổi cỡ từ toàn (11) sang cận (3 đến 5).
+- Đổi rõ giữa hai góc liền nhau: `az` sang bên kia (từ 10 sang -12), hoặc đổi cỡ từ toàn (12) sang cận (3 đến 5).
 - Chỗ hỏng và chỗ kỹ thuật quay cận; mở đầu và thành phẩm quay toàn.
-- Chữ nằm ở 70% chiều cao khung, nên đặt điểm nhìn để vật chính nằm phía trên đó.
+- Chữ nằm ở 70% chiều cao khung tính từ mép trên xuống, tức cách đáy 30%, nên đặt điểm nhìn để vật chính nằm phía trên đó.
 
 ## Máy tự soát nhịp
 
-`stills` và `draft` in `LƯU Ý` khi một cảnh quá ngắn hoặc quá dài, khi máy cắt đi mà người xem chưa kịp thấy kết quả (vật chưa xong, hoặc xong chưa đủ 0,4 giây, và cảnh sau không còn thấy nó), và khi một cảnh đứng yên quá 2 giây. Máy chỉ biết các hàm ở bảng trên; chuyển động tự đặt bằng `key` thì phải tự xem.
+<!-- NHÁP: `stills` và `draft` in -->`stills` và `render` in `LƯU Ý` khi một cảnh quá ngắn hoặc quá dài, khi máy cắt đi mà người xem chưa kịp thấy kết quả (vật chưa xong, hoặc xong chưa đủ 0,4 giây, và cảnh sau không còn thấy nó), và khi một cảnh đứng yên quá 2 giây. Máy chỉ biết các hàm ở bảng trên; chuyển động tự đặt bằng `key` thì phải tự xem.
+
+## Phóng đại
+
+Thứ mắt thường không thấy được (bê tông co, thép nở vì nóng) thì phóng đại cho thấy, nhưng đúng chiều và đúng thứ tự: cái gì co thì vẽ co, cái gì xảy ra trước thì vẽ trước. Lúc đó đặt `sign("Hình phóng đại", chỗ, t, until)`. Bảng này tính vào giới hạn một bảng trong khung, nên không dùng cùng lúc với `ruler` hay bảng khác.
+
+## Âm thanh
+
+- Lời đọc rõ nhất, rồi tới tiếng động, rồi tới nhạc.
+- Nhạc tắt khoảng nửa giây trước cú hỏng lớn, vào lại ở "Thế là": `hush(nổ - 0.5, T("câu Thế là"))`. Chỉ nhạc im, lời và tiếng động vẫn chạy.
+
+- Chọn đúng tiếng cho việc: `crack` nứt, vỡ; `thud` vật nặng rơi; `tile` đặt gạch, đồ sành chạm nhẹ; `hammer` gõ búa; `trowel` trét vữa, xi măng; `dig` xúc đất; `drill` khoan, cắt; `rustle` lật giấy; `pour` `water` `drain` `bubbles` `rain` `shower` nước; `whoosh` vật bay; `pop` vật hiện ra; `tada` xong việc; `birds` `night` `wind` `thunder` nền.
+- Không xếp chồng nhiều tiếng gắt cùng lúc: một cú vỡ là `crack` cộng `thud`, thêm nhiều nhất hai tiếng nhỏ.
+- Thêm tiếng mới thì dùng bản thu thật, CC0, gọt bớt phần trên 3 kHz, ghi nguồn vào `assets/LICENSES.md`.
+
+## Không đủ công cụ
+
+Cảnh cần thứ bộ dựng chưa có và không ghép được từ các khối ở trên thì báo chủ kênh: cảnh nào, thiếu gì. Không thay bằng một cảnh gần giống mà làm sai nguyên lí.
 
 ## Để người xem hiểu và tin
 
@@ -89,5 +134,5 @@ Tên vật liệu lấy trong `assets/look.json`; thiếu thì thêm một dòng
 
 - Mỗi khung một điểm nhìn. Vật chính chiếm ít nhất một phần ba chiều rộng, không chạm mép.
 - Nút bấm và tiêu đề của ứng dụng che 15% bên phải ở nửa dưới, 10% trên cùng và 20% dưới cùng: không đặt gì quan trọng ở đó.
-- Vật chính khác nền cả về màu lẫn độ sáng: đồ sáng trên đất tối, đồ tối trên nền sáng. Màu đỏ chỉ dành cho lực và mối nguy.
+- Vật chính khác nền cả về màu lẫn độ sáng: đồ sáng trên đất tối, đồ tối trên nền sáng. Đỏ tươi chỉ dành cho lực và mối nguy; gạch, mái ngói dùng đỏ nâu.
 - Mận nhìn về phía thứ đang được nói tới.

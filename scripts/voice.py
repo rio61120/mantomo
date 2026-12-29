@@ -133,7 +133,7 @@ def parts(lines):
     """Gom các câu liền nhau thành đoạn vừa một lần gửi."""
     out = [[]]
     for line in lines:
-        if out[-1] and len(" ".join(x["say"] for x in [*out[-1], line])) > MOST:
+        if out[-1] and len(" ".join(x["heard"] for x in [*out[-1], line])) > MOST:
             out.append([])
         out[-1].append(line)
     return out
@@ -151,22 +151,28 @@ def split(w, starts, counts):
 
 def read(lines, out, listen, key):
     """Đọc một đoạn; lời không đổi thì dùng lại bản đã tải. Trả về [(câu, tiếng, độ rõ, mốc từng chữ)]."""
-    text = " ".join(x["say"] for x in lines)
+    text = " ".join(x["heard"] for x in lines)
     kept = out / f"{hashlib.sha256(f'{VOICE}|{SPEED}|{text}'.encode()).hexdigest()[:12]}.wav"
     if not kept.is_file():
         kept.write_bytes(ask(text, key))
     w, rate = soundfile.read(kept, dtype="float32", always_2d=True)
     w = soxr.resample(w.mean(1), rate, RATE)
     w *= 0.13 / np.sqrt(np.mean(w[np.abs(w) > 0.02 * np.abs(w).max()] ** 2))
-    pieces = split(w, listen(w, text.split())[1], [len(x["say"].split()) for x in lines])
-    return [(line, piece, *listen(piece, line["say"].split())) for line, piece in zip(lines, map(tight, pieces))]
+    pieces = split(w, listen(w, text.split())[1], [len(x["heard"].split()) for x in lines])
+    return [(line, piece, *listen(piece, line["heard"].split())) for line, piece in zip(lines, map(tight, pieces))]
 
 
 def main(film, ear):
-    lines = json.loads((film / "film.json").read_text(encoding="utf-8"))["lines"]
+    script = json.loads((film / "film.json").read_text(encoding="utf-8"))
+    lines = script["lines"]
     for line in lines:
         if bad := [w for w in line["say"].split() if not letters(w) or re.search(r"\d", w)]:
             sys.exit(f"câu {line['id']}: viết {bad} bằng chữ, ví dụ 60 thành sáu mươi")
+        line["heard"] = line["say"]      # chữ gửi đi đọc; chữ trên hình vẫn là `say`
+        for written, spoken in script.get("read", {}).items():
+            line["heard"] = line["heard"].replace(written, spoken)
+        if len(line["heard"].split()) != len(line["say"].split()):
+            sys.exit(f"câu {line['id']}: cách đọc trong `read` phải giữ nguyên số chữ, nối bằng gạch ngang")
     out = film / "voice"
     out.mkdir(exist_ok=True)
     listen, key = Listener(ear), secret("VIENEU_API_KEY")
@@ -176,7 +182,7 @@ def main(film, ear):
         long = len(w) / RATE
         starts = [now + s for s in starts] + [now + long]
         timing[line["id"]] = {"start": now, "end": now + long, "words": [[word, starts[i], starts[i + 1]] for i, word in enumerate(line["say"].split())]}
-        rest = GAP if line is not lines[-1] else TAIL
+        rest = GAP if line is not lines[-1] else script.get("tail", TAIL)
         track += [w, np.zeros(int(rest * RATE), np.float32)]
         now += long + rest
     soundfile.write(out / "voice.wav", np.tanh(np.concatenate(track)), RATE, subtype="PCM_16")
