@@ -85,6 +85,9 @@
     "damp":     {"colors": ["#1d5f86", "#2f7fa8"], "rough": 0.15, "alpha": 0.55, "scale": 9, "bump": 0.1},
     "mold":     {"colors": ["#10150c", "#28301c"], "rough": 0.9, "scale": 20, "bump": 0.3},
     "duck":     {"colors": ["#f5bd12", "#ffd027"], "rough": 0.35, "scale": 3, "bump": 0},
+    "beige":    {"colors": ["#cfc3a8", "#ddd3bb"], "rough": 0.45, "scale": 3, "bump": 0.02},
+    "pcb":      {"colors": ["#1f6b47", "#2b8058"], "rough": 0.5, "scale": 20, "bump": 0.1},
+    "laser":    {"colors": ["#c4126b", "#e0338a"], "glow": 1.6, "rough": 0.6, "scale": 1, "bump": 0},
     "sign":     {"colors": ["#1c2a33", "#1c2a33"], "rough": 0.6, "scale": 1, "bump": 0},
     "ink":      {"colors": ["#ffffff", "#ffffff"], "glow": 1, "rough": 0.6, "scale": 1, "bump": 0}
   },
