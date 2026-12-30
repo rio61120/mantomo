@@ -122,7 +122,7 @@ Mận có mặt lúc mở đầu, lúc hỏng nặng nhất và lúc khoe thành
 
 ## Máy tự soát nhịp
 
-<!-- NHÁP: `stills` và `draft` in -->`stills` và `render` in `LƯU Ý` khi một cảnh quá ngắn hoặc quá dài, khi máy cắt đi mà người xem chưa kịp thấy kết quả (vật chưa xong, hoặc xong chưa đủ 0,4 giây, và cảnh sau không còn thấy nó), và khi một cảnh đứng yên quá 2 giây. Máy chỉ biết các hàm ở bảng trên; chuyển động tự đặt bằng `key` thì phải tự xem.
+`stills`, `draft` và `render` in `LƯU Ý` khi một cảnh quá ngắn hoặc quá dài, khi máy cắt đi mà người xem chưa kịp thấy kết quả (vật chưa xong, hoặc xong chưa đủ 0,4 giây, và cảnh sau không còn thấy nó), và khi một cảnh đứng yên quá 2 giây. Máy chỉ biết các hàm ở bảng trên; chuyển động tự đặt bằng `key` thì phải tự xem.
 
 ## Tỉ lệ
 

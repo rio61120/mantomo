@@ -1,4 +1,4 @@
-"""Blender chạy file này: blender -b --factory-startup -P studio/build.py -- PHIM RA CHẾ_ĐỘ (stills | render) GIÂY (dựng tới đâu).
+"""Blender chạy file này: blender -b --factory-startup -P studio/build.py -- PHIM RA CHẾ_ĐỘ (stills | draft | render) GIÂY (dựng tới đâu).
 Dựng scene.py của phim theo mốc giọng đọc, rồi xuất khung hình, danh sách cảnh quay và tiếng động vào thư mục RA."""
 import json
 import runpy
@@ -13,7 +13,7 @@ import bpy
 import look
 import stage
 
-# NHÁP: DRAFT = {"percent": 34, "samples": 8}
+DRAFT = {"percent": 34, "samples": 8}
 
 
 def main(film, out, mode, seconds):
@@ -24,8 +24,8 @@ def main(film, out, mode, seconds):
     scene = bpy.context.scene
     scene.frame_end = round(seconds * stage.FPS)
     notes = [(0, note) for note in look.clashes(film)] + stage.film_shots()
-    # NHÁP: if mode == "draft":
-    # NHÁP:     scene.render.resolution_percentage, scene.eevee.taa_render_samples = DRAFT["percent"], DRAFT["samples"]
+    if mode == "draft":
+        scene.render.resolution_percentage, scene.eevee.taa_render_samples = DRAFT["percent"], DRAFT["samples"]
     out.mkdir(parents=True, exist_ok=True)
     stills = [round(a + (b - a) * 0.7) for a, b in (s["frames"] for s in stage.shots)]
     (out / "film.json").write_text(json.dumps({"sounds": stage.sounds, "hushes": stage.hushes, "stills": stills}), encoding="utf-8")

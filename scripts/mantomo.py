@@ -1,15 +1,12 @@
-"""python3 scripts/mantomo.py LỆNH PHIM
+"""python3 scripts/mantomo.py LỆNH PHIM [SỐ_CÂU]
 
   voice    đọc lời trong film.json, ghi mốc từng chữ          -> voice/
   stills   mỗi cảnh quay một ảnh, đã gắn chữ                  -> stills.jpg
+  draft    cả phim cỡ nhỏ, có tiếng, để xem chuyển động       -> draft.mp4
+           thêm SỐ_CÂU thì chỉ dựng chừng ấy câu đầu
   render   bản cuối 1080x1920                                 -> final.mp4
 
 PHIM là thư mục có film.json và scene.py. Dừng giữa chừng thì gõ lại lệnh để chạy tiếp."""
-# NHÁP đang tắt để thử làm thẳng bản cuối. Mở lại: tìm chữ "NHÁP" trong scripts/mantomo.py, studio/build.py, SKILL.md, README.md
-# và references/scene.md, bỏ dấu comment ở đó (dòng thay thế nằm ngay cạnh thì xoá), rồi thêm lại vào phần hướng dẫn ở trên:
-#   python3 scripts/mantomo.py LỆNH PHIM [SỐ_CÂU]
-#   draft    cả phim cỡ nhỏ, có tiếng, để xem chuyển động       -> draft.mp4
-#            thêm SỐ_CÂU thì chỉ dựng chừng ấy câu đầu
 import hashlib
 import json
 import re
@@ -20,8 +17,7 @@ from pathlib import Path
 
 from setup import EAR, PYTHON, ROOT, blender, environment
 
-OUT = {"stills": "stills.jpg", "render": "final.mp4"}
-# NHÁP: OUT = {"stills": "stills.jpg", "draft": "draft.mp4", "render": "final.mp4"}
+OUT = {"stills": "stills.jpg", "draft": "draft.mp4", "render": "final.mp4"}
 
 
 def run(*command, env, show=lambda line: True):
@@ -72,7 +68,6 @@ def main(command, film, lines=0):
 
 if __name__ == "__main__":
     command, film, *few = sys.argv[1:] if len(sys.argv) > 2 else ("", "")
-    if command not in ("voice", *OUT) or few:
-    # NHÁP: if command not in ("voice", *OUT) or few and (command != "draft" or len(few) > 1 or not few[0].isdigit() or few[0] == "0"):
+    if command not in ("voice", *OUT) or few and (command != "draft" or len(few) > 1 or not few[0].isdigit() or few[0] == "0"):
         sys.exit(__doc__)
     main(command, Path(film).resolve(), *map(int, few))

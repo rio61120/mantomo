@@ -22,13 +22,10 @@ Nói với Claude: "Làm phim mantomo về cái giếng". Hoặc chạy phim m�
 ```bash
 python3 scripts/mantomo.py voice examples/san-gach
 python3 scripts/mantomo.py stills examples/san-gach      # mỗi cảnh một ảnh
-python3 scripts/mantomo.py render examples/san-gach      # bản cuối
-```
-
-<!-- NHÁP đang tắt; mở lại thì trả hai dòng này vào khối lệnh trên, trước dòng render:
 python3 scripts/mantomo.py draft examples/san-gach 3      # chỉ ba câu đầu
 python3 scripts/mantomo.py draft examples/san-gach
--->
+python3 scripts/mantomo.py render examples/san-gach      # bản cuối
+```
 
 ## Trong repo
 
