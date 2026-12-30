@@ -36,6 +36,6 @@ python3 scripts/mantomo.py draft examples/san-gach
 |---|---|
 | `SKILL.md`, `references/` | cách làm một phim |
 | `studio/` | phần chạy trong Blender: ánh sáng, vật liệu, bộ phận dựng sẵn, máy quay |
-| `scripts/` | dòng lệnh, giọng đọc, ghép chữ và tiếng, cài đặt |
+| `scripts/` | dòng lệnh, giọng đọc, ghép chữ và tiếng, cài đặt, đóng gói Mận (`bake_man.py`) |
 | `assets/` | Mận, phông chữ, nhạc, tiếng động, `look.json`; [bản quyền](assets/LICENSES.md) |
 | `examples/san-gach/` | phim mẫu 16 giây |

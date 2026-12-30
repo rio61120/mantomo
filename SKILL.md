@@ -60,5 +60,6 @@ Một giọng duy nhất cho mọi phim: **Trí Phương** của VieNeu. Giọng
 ## Giới hạn
 
 - Một Mận, mười bốn dáng có sẵn, không nhép miệng: Mận phản ứng, không đối thoại.
+- Cần dáng chưa có thì hỏi chủ kênh trước. Được đồng ý mới thêm vào `POSES` trong [scripts/bake_man.py](scripts/bake_man.py) rồi chạy `~/.mantomo/blender/Blender.app/Contents/MacOS/Blender -b --factory-startup -P scripts/bake_man.py -- /đường/dẫn/clip-to-2D` (Linux: `~/.mantomo/blender/blender`). Cần repo `clip-to-2D` của chủ kênh. Lệnh ghi đè `assets/man.blend`, nên phim nào `render` lại sẽ dựng lại từ đầu.
 - Phong cách nằm trong `assets/look.json`. Chỉ đổi khi chủ kênh yêu cầu, vì mọi phim sau đều đổi theo.
 - Lời, hình và đề tài tự làm; không chép kịch bản của kênh khác, không dùng logo thật.
