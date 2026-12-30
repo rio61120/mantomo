@@ -141,6 +141,16 @@ Mận có mặt lúc mở đầu, lúc hỏng nặng nhất và lúc khoe thành
 
 **Tay:** Mận chỉ có các dáng ở mục [Mận](#mận), không điều khiển được từng ngón. Cầm hay chạm thì quay cận để soát: tay chạm đúng chỗ, không xuyên, vật vừa tay. Cảnh cần ngón tay bấm, kéo mà chưa có mẫu bàn tay thì cho vật tự chuyển động; không lấy cục tròn thay ngón tay. Câu chuyện bắt buộc phải thấy tay thì báo chủ kênh.
 
+## Thay bộ phận
+
+Khi cách sửa là tháo cái cũ ra, lắp cái mới vào:
+
+1. **Tháo:** bộ phận hỏng ra khỏi chỗ (`move`) đủ chậm để người xem nhận ra nó, rồi mới `hide`. Đi theo đường tháo thật được: không xuyên qua tường, sàn hay bộ phận khác.
+2. **Chỗ trống:** để hở khoảng nửa giây cho thấy bên trong.
+3. **Lắp:** bộ phận mới vào theo đúng đường bộ phận cũ đi ra, kèm tiếng khớp.
+4. **Khác biệt:** chỗ được cải tiến (hàng lỗ, vòng cao su) phải nhìn ra ngay: quay cận.
+5. **Thử lại:** cho đúng tác động đã làm hỏng chạy qua, từ cùng góc máy.
+
 ## Phóng đại chuyển động
 
 Thứ mắt thường không thấy được (bê tông co, thép nở vì nóng) thì phóng đại cho thấy, nhưng đúng chiều và đúng thứ tự: cái gì co thì vẽ co, cái gì xảy ra trước thì vẽ trước. Lúc đó đặt `sign("Hình phóng đại", chỗ, t, until)`. Bảng này tính vào giới hạn một bảng trong khung, nên không dùng cùng lúc với `ruler` hay bảng khác.
