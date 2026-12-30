@@ -18,11 +18,12 @@ import stage
 
 def main(film, out, mode, seconds):
     stage.begin(film / "voice" / "timing.json")
+    look.dress(film)
     look.start(stage.timing["seconds"])
     runpy.run_path(str(film / "scene.py"))
     scene = bpy.context.scene
     scene.frame_end = round(seconds * stage.FPS)
-    notes = stage.film_shots()
+    notes = [(0, note) for note in look.clashes(film)] + stage.film_shots()
     # NHÁP: if mode == "draft":
     # NHÁP:     scene.render.resolution_percentage, scene.eevee.taa_render_samples = DRAFT["percent"], DRAFT["samples"]
     out.mkdir(parents=True, exist_ok=True)

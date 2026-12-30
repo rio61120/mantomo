@@ -1,6 +1,11 @@
 {
   "title": "Cái sân gạch không lún",
   "music": "tung-tang",
+  "look": {
+    "light": "trong",
+    "soil": "nau",
+    "colors": {"house": "#f1ece0", "shutter": "#4f6f5c", "roof": ["#7d3a28", "#a5553d"], "ceramic": "#a9614a", "flower": "#d0507f"}
+  },
   "lines": [
     {"id": "lat", "say": "Nếu bạn lát gạch thẳng lên nền đất, sân nhìn phẳng lì."},
     {"id": "mua", "say": "Nhưng mưa xuống, đất mềm ra, gạch lún cái cao cái thấp."},

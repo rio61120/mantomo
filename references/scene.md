@@ -2,9 +2,36 @@
 
 `scene.py` bắt đầu bằng `from kit import *`. Đơn vị mét, z lên trên, mặt đất ở z = 0, máy quay nhìn về +y, **mặt cắt ở y = 0**: thứ nằm trong đất phải có phần chạm y = 0 mới thấy được. Đất kéo dài từ x = -5,5 đến 5,5 và y = 0 đến 7. Mận cao 1,36 m, dùng làm thước.
 
-Đèn, trời, vật liệu và máy quay đã có sẵn, không tự đặt.
+Đèn, trời, vật liệu và máy quay đã có sẵn, `scene.py` không tự đặt; màu thì chọn ở [mục dưới](#màu-của-phim).
 
 Mẫu ngắn nhất, đủ một vòng làm, hỏng, sửa rồi thử lại: [examples/san-gach](../examples/san-gach), gồm [scene.py](../examples/san-gach/scene.py) và [film.json](../examples/san-gach/film.json).
+
+## Màu của phim
+
+Mỗi phim một bộ màu, ghi trong `film.json`, chọn theo đề tài và khác phim vừa làm:
+
+```json
+"look": {
+  "light": "trong",
+  "soil": "nau",
+  "colors": {"house": "#d5e0e3", "shutter": ["#6b4630", "#8a6044"], "roof": ["#4b4f55", "#6a7077"], "rubber": "#c98a3c"}
+}
+```
+
+| | |
+|---|---|
+| `light` | `trong` nắng trong, `trua` nắng gắt, `chieu` nắng cam trời hồng, `sau-mua` dịu và mát, `dem` đêm trăng. Phim ban ngày dùng `trong` hoặc `trua`; ba kiểu kia chỉ khi câu chuyện cần |
+| `soil` | `nau`, `bazan` đỏ, `xam`, `cat` |
+| `colors` | màu của bất kỳ vật liệu nào trong `assets/look.json`: một mã màu, hoặc hai mã đậm và nhạt. Tường: `house` nhà ngoài sân, `wall` phòng của `room()`, `wall_low` phòng tầng trệt khi `upstairs=True`. Hay đổi: `shutter`, `roof`, `wood`, `ceramic`, `flower` |
+
+Phải trông như nhà thật, không như nhà đồ chơi:
+
+- **Tường nhạt** như sơn nhà: trắng kem, xanh xám, hồng đất, be. Không tô tường mint, hồng, tím đậm.
+- **Cửa, mái, sàn, gạch** theo màu vật liệu thật: gỗ, ngói đỏ nâu hoặc xám, xanh rêu, đá.
+- **Một, hai món được đậm màu**: sofa, chậu hoa, quần áo, dụng cụ. Tươi là nhờ ánh sáng trắng và trời xanh, không phải nhờ mọi thứ đều rực.
+- Màu mang nghĩa thì để riêng: xanh nước, đỏ tươi của lực, xanh lá của màng chống thấm.
+
+`stills` in dòng `LƯU Ý` khi phim chưa chọn màu, tường quá đậm, màu dễ lẫn với thứ mang nghĩa, hoặc tường trùng ba phim gần nhất. Món nhỏ bị nhắc mà nhìn ảnh vẫn phân biệt được thì giữ.
 
 ## Thời gian
 

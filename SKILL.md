@@ -13,7 +13,7 @@ Trả lời bằng ngôn ngữ của người dùng.
 
 Thư mục `films/<tên>/` ở nơi đang làm việc:
 
-- `film.json`: lời đọc, thuật ngữ, nhạc, nguồn kiểm chứng
+- `film.json`: lời đọc, thuật ngữ, nhạc, màu riêng của phim, nguồn kiểm chứng
 - `scene.py`: dựng hình, chuyển động, góc máy
 
 Mẫu đầy đủ để bắt chước: [examples/san-gach](examples/san-gach). Đọc cả hai tệp trước khi viết phim đầu tiên.
@@ -27,7 +27,7 @@ Mẫu đầy đủ để bắt chước: [examples/san-gach](examples/san-gach).
 | 1. Kiểm chứng | Tra từng giải pháp kỹ thuật, ghi nguồn vào `sources` | mỗi câu "Thế là" đều có nguồn |
 | 2. Kịch bản | Viết `film.json` theo [references/script.md](references/script.md). Chủ kênh đưa sẵn kịch bản thì coi như đã duyệt: dùng nguyên văn, làm tiếp luôn; chỉ [góp ý lời](references/script.md#góp-ý-lời) khi được nhờ | có kịch bản của chủ kênh, hoặc **chủ kênh duyệt lời** bạn viết |
 | 3. Giọng | `$M voice films/<tên>` ([giọng đọc](#giọng-đọc)) | đủ các câu; câu bị báo "nghe lại" thì ghi vào báo cáo cuối, không dừng |
-| 4. Dựng cảnh | Viết `scene.py` theo [references/scene.md](references/scene.md), `$M stills films/<tên>` | bạn đã xem `stills.jpg` và sửa hết lỗi trong danh sách dưới; mỗi dòng `LƯU Ý` máy in ra đã được sửa hoặc có lý do để giữ. Sửa xong thì chạy lại `stills` và xem lại, tới khi sạch lỗi |
+| 4. Dựng cảnh | Chọn [màu cho phim](references/scene.md#màu-của-phim) vào mục `look` của `film.json`, viết `scene.py` theo [references/scene.md](references/scene.md), `$M stills films/<tên>` | bạn đã xem `stills.jpg` và sửa hết lỗi trong danh sách dưới; mỗi dòng `LƯU Ý` máy in ra đã được sửa hoặc có lý do để giữ. Sửa xong thì chạy lại `stills` và xem lại, tới khi sạch lỗi |
 | 5. Bản cuối | `$M render films/<tên>`, chạy nền vì mất khoảng một phút cho mỗi giây phim | `final.mp4` đủ hình, đủ tiếng; bạn đã xem ảnh trích đều cả phim để soát chuyển động |
 
 Từ lúc có kịch bản, làm một mạch từ bước 3 tới bước 5, không dừng xin duyệt. Chỉ dừng hỏi khi: kịch bản sai kỹ thuật, thiếu công cụ để vẽ đúng nguyên lí, hoặc hết lượt đọc giọng. Cuối cùng báo một lần: phim ở đâu, chỗ nào còn ngờ.
@@ -52,6 +52,7 @@ Một giọng duy nhất cho mọi phim: **Trí Phương** của VieNeu. Giọng
 
 - Tắt tiếng vẫn hiểu chuyện gì đang hỏng và được sửa ra sao.
 - Thứ đang được nói tới to, rõ, không bị chữ che, không bị cắt ở mép.
+- Nhà trông như nhà thật: tường nhạt, chỉ một, hai món có màu đậm; trắng ra trắng, không ám vàng.
 - Đúng các nguyên tắc ở cuối [references/scene.md](references/scene.md).
 - Không gì lơ lửng hay xuyên qua nhau; chân Mận chạm đất, không đứng trong đống đất.
 - Hai chất lỏng không chồng lên nhau: hiện cái này thì ẩn cái kia.
@@ -61,5 +62,5 @@ Một giọng duy nhất cho mọi phim: **Trí Phương** của VieNeu. Giọng
 
 - Một Mận, mười bốn dáng có sẵn, không nhép miệng: Mận phản ứng, không đối thoại.
 - Cần dáng chưa có thì hỏi chủ kênh trước. Được đồng ý mới thêm vào `POSES` trong [scripts/bake_man.py](scripts/bake_man.py) rồi chạy `~/.mantomo/blender/Blender.app/Contents/MacOS/Blender -b --factory-startup -P scripts/bake_man.py -- /đường/dẫn/clip-to-2D` (Linux: `~/.mantomo/blender/blender`). Cần repo `clip-to-2D` của chủ kênh. Lệnh ghi đè `assets/man.blend`, nên phim nào `render` lại sẽ dựng lại từ đầu.
-- Phong cách nằm trong `assets/look.json`. Chỉ đổi khi chủ kênh yêu cầu, vì mọi phim sau đều đổi theo.
+- Cố định ở mọi phim chỉ có Mận và giọng đọc. Màu, ánh sáng, loại đất chọn riêng cho từng phim trong `film.json`. `assets/look.json` là bộ có sẵn dùng chung: thêm vật liệu mới thì được, sửa cái đang có thì hỏi chủ kênh, vì phim nào `render` lại cũng đổi theo.
 - Lời, hình và đề tài tự làm; không chép kịch bản của kênh khác, không dùng logo thật.

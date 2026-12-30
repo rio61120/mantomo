@@ -1,12 +1,21 @@
 {
   "video": {"width": 1080, "height": 1920, "fps": 30, "samples": 24},
   "camera": {"lens_mm": 50, "fstop": 0.35, "push": 0.92, "orbit_deg": 4},
-  "light": {
-    "hdri": "courtyard.exr", "hdri_turn_deg": 120, "hdri_strength": 0.42,
-    "sun_elevation_deg": 42, "sun_azimuth_deg": -38, "sun_strength": 5.2, "sun_color": "#ffe6c4", "sun_softness_deg": 3,
-    "horizon": "#d8ebf5", "zenith": "#3b86cf", "exposure": 0.1
+  "light": "trong",
+  "lights": {
+    "trong":   {"hdri": "city.exr", "hdri_turn_deg": 120, "hdri_strength": 0.42, "sun_elevation_deg": 42, "sun_azimuth_deg": -38, "sun_strength": 5.2, "sun_color": "#fff8ef", "sun_softness_deg": 3, "horizon": "#d8ebf5", "zenith": "#3b86cf", "cloud": "#ffffff", "exposure": 0.1},
+    "trua":    {"hdri": "city.exr", "hdri_turn_deg": 120, "hdri_strength": 0.5, "sun_elevation_deg": 62, "sun_azimuth_deg": -25, "sun_strength": 6.0, "sun_color": "#ffffff", "sun_softness_deg": 1, "horizon": "#bfe4fa", "zenith": "#1f74d0", "cloud": "#ffffff", "exposure": 0.05},
+    "chieu":   {"hdri": "city.exr", "hdri_turn_deg": 120, "hdri_strength": 0.45, "sun_elevation_deg": 28, "sun_azimuth_deg": -52, "sun_strength": 4.8, "sun_color": "#ffd0a0", "sun_softness_deg": 4, "horizon": "#ffc9a8", "zenith": "#7d8fd6", "cloud": "#ffe3dc", "exposure": 0.1},
+    "sau-mua": {"hdri": "forest.exr", "hdri_turn_deg": 120, "hdri_strength": 0.8, "sun_elevation_deg": 50, "sun_azimuth_deg": -38, "sun_strength": 2.6, "sun_color": "#f4f8ff", "sun_softness_deg": 12, "horizon": "#dfeaf0", "zenith": "#86aecb", "cloud": "#f2f6f8", "exposure": 0.2},
+    "dem":     {"hdri": "city.exr", "hdri_turn_deg": 120, "hdri_strength": 0.24, "sun_elevation_deg": 48, "sun_azimuth_deg": -38, "sun_strength": 1.7, "sun_color": "#d3deff", "sun_softness_deg": 4, "horizon": "#3c5590", "zenith": "#101d47", "cloud": "#5a70a8", "exposure": 0.3}
   },
-  "soil": [[-6.0, "#2e2119"], [-3.6, "#3f2c1f"], [-2.9, "#6a5a48"], [-2.6, "#6a5a48"], [-2.45, "#80593a"], [-1.5, "#8a6340"], [-1.35, "#69432a"], [-0.55, "#5e361c"], [-0.4, "#38220f"], [-0.05, "#2a190b"], [-0.02, "#41521c"]],
+  "soil": "nau",
+  "soils": {
+    "nau":   [[-6.0, "#2e2119"], [-3.6, "#3f2c1f"], [-2.9, "#6a5a48"], [-2.6, "#6a5a48"], [-2.45, "#80593a"], [-1.5, "#8a6340"], [-1.35, "#69432a"], [-0.55, "#5e361c"], [-0.4, "#38220f"], [-0.05, "#2a190b"], [-0.02, "#41521c"]],
+    "bazan": [[-6.0, "#42221c"], [-3.6, "#5f2e24"], [-2.9, "#794435"], [-2.6, "#794435"], [-2.45, "#904f3c"], [-1.5, "#9a5742"], [-1.35, "#7d3f2f"], [-0.55, "#6c3528"], [-0.4, "#46231b"], [-0.05, "#341a13"], [-0.02, "#41521c"]],
+    "xam":   [[-6.0, "#2b3036"], [-3.6, "#3d444b"], [-2.9, "#6a7278"], [-2.6, "#6a7278"], [-2.45, "#59626a"], [-1.5, "#6b757c"], [-1.35, "#4d555c"], [-0.55, "#434a50"], [-0.4, "#2d3236"], [-0.05, "#22262a"], [-0.02, "#41521c"]],
+    "cat":   [[-6.0, "#8a7350"], [-3.6, "#a58b62"], [-2.9, "#bda479"], [-2.6, "#bda479"], [-2.45, "#cdb487"], [-1.5, "#d9c297"], [-1.35, "#c2a878"], [-0.55, "#b59a6b"], [-0.4, "#8c7450"], [-0.05, "#6b5738"], [-0.02, "#41521c"]]
+  },
   "materials": {
     "stone":    {"colors": ["#6f665b", "#a89d8d"], "rough": 0.85, "scale": 6, "bump": 0.5},
     "gravel":   {"colors": ["#7a4a30", "#b07a55"], "rough": 0.9, "scale": 14, "bump": 0.6},
@@ -15,12 +24,15 @@
     "clod":     {"colors": ["#4a2e1a", "#7a5030"], "rough": 0.95, "scale": 12, "bump": 0.8},
     "concrete": {"colors": ["#8d8a84", "#b3afa7"], "rough": 0.8, "scale": 5, "bump": 0.18},
     "asphalt":  {"colors": ["#1d1e20", "#37383a"], "rough": 0.85, "scale": 60, "bump": 0.5},
-    "plaster":  {"colors": ["#d9ab55", "#e8c072"], "rough": 0.9, "scale": 2.5, "bump": 0.08},
-    "white":    {"colors": ["#dcd8cf", "#f2efe8"], "rough": 0.7, "scale": 3, "bump": 0.05},
+    "plaster":  {"colors": ["#dfddd6", "#efede7"], "rough": 0.9, "scale": 2.5, "bump": 0.08},
+    "wall":     {"colors": ["#dfe3e1", "#eff2f0"], "rough": 0.9, "scale": 2.5, "bump": 0.08},
+    "wall_low": {"colors": ["#dfe3e1", "#eff2f0"], "rough": 0.9, "scale": 2.5, "bump": 0.08},
+    "house":    {"colors": ["#dfe3e1", "#eff2f0"], "rough": 0.9, "scale": 2.5, "bump": 0.08},
+    "white":    {"colors": ["#e9ebea", "#fafbfa"], "rough": 0.7, "scale": 3, "bump": 0.05},
     "brick":    {"pattern": "brick", "colors": ["#8f3d26", "#b4573a"], "joint": "#b9ab98", "size": [0.22, 0.075], "rough": 0.85, "bump": 0.5},
     "tile":     {"pattern": "tile", "colors": ["#a4553a", "#b96a4b"], "joint": "#8a7663", "size": [0.4, 0.4], "rough": 0.55, "bump": 0.25},
     "ceramic":  {"colors": ["#74402c", "#8a5037"], "rough": 0.35, "scale": 3, "bump": 0.03},
-    "glazed":   {"colors": ["#ded6c6", "#ece6d9"], "rough": 0.3, "scale": 3, "bump": 0.02},
+    "glazed":   {"colors": ["#eef2f2", "#fbfdfd"], "rough": 0.3, "scale": 3, "bump": 0.02},
     "screed":   {"colors": ["#5d5346", "#756a5a"], "rough": 0.95, "scale": 30, "bump": 0.3},
     "rubber":   {"colors": ["#2c7f8c", "#3a97a3"], "rough": 0.5, "scale": 4, "bump": 0.02},
     "sealant":  {"colors": ["#c9822b", "#dc9a3f"], "rough": 0.4, "scale": 4, "bump": 0.02},
@@ -31,7 +43,7 @@
     "roof":     {"pattern": "wave", "colors": ["#7d2f1f", "#b5533a"], "rough": 0.75, "scale": 6, "bump": 0.9},
     "wood":     {"pattern": "grain", "colors": ["#7c5230", "#b98654"], "rough": 0.55, "scale": 9, "bump": 0.2},
     "shutter":  {"pattern": "grain", "colors": ["#1f5a4c", "#2f7a67"], "rough": 0.5, "scale": 9, "bump": 0.1},
-    "grass":    {"colors": ["#4f7a1e", "#8fb53a"], "rough": 0.75, "scale": 1.6, "bump": 0},
+    "grass":    {"colors": ["#4d6b2c", "#849f4e"], "rough": 0.75, "scale": 1.6, "bump": 0},
     "leaf":     {"colors": ["#2f6420", "#6d9d3a"], "rough": 0.5, "scale": 5, "bump": 0},
     "flower":   {"colors": ["#c8246f", "#f0579c"], "rough": 0.6, "scale": 9, "bump": 0},
     "bark":     {"pattern": "grain", "colors": ["#4a3524", "#80634a"], "rough": 0.9, "scale": 12, "bump": 0.8},
@@ -68,6 +80,11 @@
     "skin":     {"colors": ["#c98a62", "#dba079"], "rough": 0.65, "scale": 5, "bump": 0.03},
     "plum":     {"colors": ["#6a1438", "#93224c"], "rough": 0.3, "scale": 7, "bump": 0.03},
     "paint":    {"colors": ["#1f5fa8", "#2a72c2"], "rough": 0.3, "scale": 2, "bump": 0},
+    "membrane": {"colors": ["#3f7a3a", "#58964c"], "rough": 0.35, "scale": 8, "bump": 0.05},
+    "stain":    {"colors": ["#a8761c", "#c9992f"], "rough": 0.7, "scale": 9, "bump": 0.05},
+    "damp":     {"colors": ["#1d5f86", "#2f7fa8"], "rough": 0.15, "alpha": 0.55, "scale": 9, "bump": 0.1},
+    "mold":     {"colors": ["#10150c", "#28301c"], "rough": 0.9, "scale": 20, "bump": 0.3},
+    "duck":     {"colors": ["#f5bd12", "#ffd027"], "rough": 0.35, "scale": 3, "bump": 0},
     "sign":     {"colors": ["#1c2a33", "#1c2a33"], "rough": 0.6, "scale": 1, "bump": 0},
     "ink":      {"colors": ["#ffffff", "#ffffff"], "glow": 1, "rough": 0.6, "scale": 1, "bump": 0}
   },

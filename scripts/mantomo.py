@@ -41,7 +41,8 @@ def state(film):
     Dòng chỉ gọi sound() hay hush() không tính: đổi tiếng thì dùng lại hình, chỉ trộn lại âm thanh."""
     scene = re.sub(r"(?m)^[ \t]*(?:sound|hush)\((?!.*(?:;|rnd|random)).*\)[ \t]*(?:#.*)?\n", "", (film / "scene.py").read_text(encoding="utf-8"))
     files = [film / "voice" / "timing.json", ROOT / "assets" / "look.json", ROOT / "assets" / "man.blend", *sorted((ROOT / "studio").glob("*.py"))]
-    return hashlib.sha256(scene.encode() + b"".join(f.read_bytes() for f in files)).hexdigest()[:10]
+    chosen = json.dumps(json.loads((film / "film.json").read_text(encoding="utf-8")).get("look", {}))
+    return hashlib.sha256((scene + chosen).encode() + b"".join(f.read_bytes() for f in files)).hexdigest()[:10]
 
 
 def length(film, lines):

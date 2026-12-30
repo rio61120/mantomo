@@ -105,7 +105,7 @@ def yard(back=7.0, width=11.0):
     """Nhà cấp bốn mái ngói, cửa gỗ xanh, tường rào thấp, chum nước, chậu hoa. Dùng chung để mọi phim cùng một xóm."""
     y = back + 0.3
     box((width + 12, 3, 0.1), (0, back + 1.5, -0.03), "concrete")
-    box((7.6, 0.3, 3.3), (-0.6, y + 1.2, 1.65), "plaster")
+    box((7.6, 0.3, 3.3), (-0.6, y + 1.2, 1.65), "house")
     box((7.7, 0.36, 0.5), (-0.6, y + 1.18, 0.25), "stone")
     box((8.2, 0.7, 0.14), (-0.6, y + 0.85, 3.32), "white")
     roof = box((8.6, 3.0, 0.16), (-0.6, y + 2.0, 4.0), "roof")
@@ -145,7 +145,8 @@ def room(width=4.4, deep=3.2, high=2.6, upstairs=False, top="ceramic", glue="mor
     yard()
     if upstairs:
         box((outer, deep + wall, 0.12), (0, (deep + wall) / 2, -0.06), "concrete", edge=0)
-        _walls(width, deep, storey + under, wall)
+        _walls(width, deep, storey + under, wall, paint="wall_low")
+        _lamp((0, deep * 0.35, storey * 0.55))
         for o in set(bpy.data.objects) - around:      # cả sân lùi xuống một tầng
             if not o.parent:
                 o.location.z -= storey
@@ -161,9 +162,16 @@ def room(width=4.4, deep=3.2, high=2.6, upstairs=False, top="ceramic", glue="mor
     return SimpleNamespace(tiles=tiles, mortar=mortar, slab=slab, walls=walls, glass=glass, earth=earth, calendar=(-width * 0.24, deep, high * 0.66))
 
 
-def _walls(width, deep, high, wall, foot=0.0):
+def _lamp(at, watts=90):
+    """Đèn dịu cho phòng có trần, để màu tường không bị sạm trong bóng."""
+    lamp = bpy.data.lights.new("lamp", "POINT")
+    lamp.energy, lamp.shadow_soft_size = watts, 0.6
+    link("lamp", lamp).location = at
+
+
+def _walls(width, deep, high, wall, foot=0.0, paint="wall"):
     """Tường sau có cửa sổ và hai tường bên, đứng từ `foot`; đầu cắt ở y = 0 lộ gạch. Trả về [sau, trái, phải] và tấm kính."""
-    back = box((width + 2 * wall, wall, high - foot), (0, deep + wall / 2, (high + foot) / 2), "plaster", edge=0)
+    back = box((width + 2 * wall, wall, high - foot), (0, deep + wall / 2, (high + foot) / 2), paint, edge=0)
     x, z, w, h = width * 0.2, high * 0.58, 1.3, high * 0.44
     carve(back, cutter(box((w, 1, h), (x, deep, z), None, edge=0)))
     for at, size in (((x - w / 2, z), (0.07, h + 0.07)), ((x + w / 2, z), (0.07, h + 0.07)), ((x, z), (0.05, h)), ((x, z - h / 2), (w + 0.07, 0.07)), ((x, z + h / 2), (w + 0.07, 0.07))):
@@ -171,7 +179,7 @@ def _walls(width, deep, high, wall, foot=0.0):
     glass = box((w, 0.01, h), (x, deep + wall / 2, z), "glass", edge=0)
     sides = []
     for q in (-1, 1):
-        sides.append(box((wall, deep, high - foot), (q * (width + wall) / 2, deep / 2, (high + foot) / 2), "plaster", edge=0))
+        sides.append(box((wall, deep, high - foot), (q * (width + wall) / 2, deep / 2, (high + foot) / 2), paint, edge=0))
         box((wall - 0.05, 0.02, high - foot - 0.03), (q * (width + wall) / 2, 0.006, (high + foot) / 2), "brick", edge=0)
     return [back, *sides], glass
 

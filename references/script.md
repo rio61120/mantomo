@@ -100,6 +100,7 @@ Lời tự viết hoặc lời vừa góp ý: chờ chủ kênh duyệt rồi m�
 {
   "title": "Cái hố giữa sân thành hồ cá",
   "music": "lang-xa",
+  "look": {"light": "trong", "soil": "nau", "colors": {"house": "#f1ece0"}},
   "lines": [
     {"id": "dao", "say": "Nếu bạn đào một cái hố giữa sân...", "term": "hồ cá"}
   ],
@@ -113,4 +114,5 @@ Lời tự viết hoặc lời vừa góp ý: chờ chủ kênh duyệt rồi m�
 | `term` | cụm chữ có trong câu, hiện trọn cụm màu vàng; chỉ dùng cho tên kỹ thuật và thành phẩm |
 | `read` | cách đọc tên riêng, ví dụ `{"Dunlop": "Đăn-lốp"}`: chỉ giọng đọc đổi, chữ trên hình giữ nguyên |
 | `tail` | số giây còn lại sau câu cuối, khi phim có cảnh kết không lời; bỏ trống là 0.9 |
+| `look` | ánh sáng, loại đất và màu của phim: [cách chọn](scene.md#màu-của-phim) |
 | `music` | `lang-xa` ấm và chậm, `tung-tang` tưng tửng |
