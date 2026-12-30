@@ -13,7 +13,7 @@ from shared import ASSETS, FPS, LOOK, bare
 
 timing, shots, sounds, hushes, signs, acts = {}, [], [], [], [], []
 SEEN, IDLE = 0.4, 2.0      # giây: kết quả phải còn trên hình bao lâu trước khi cắt; một cảnh được đứng yên bao lâu
-NECK = Vector((0, 0, 0.733))      # khớp cổ của Mận khi đứng
+NECK = Vector((0, 0, 0.864))      # khớp cổ của Mận khi đứng
 HELD = ("shock", "think")      # tay đang chạm đầu: đầu không xoay riêng được
 SMALL = 0.25      # mét: hạt, đất vụn nhỏ hơn mức này thì không cần chờ xong
 
@@ -139,7 +139,7 @@ def hush(t, until):
 
 # ---------- Mận ----------
 def man(at=(0, 0, 0), turn=0.0):
-    """Mận cao 1,36 m, đứng tại `at`; turn: độ, 0 là nhìn ra máy quay, dương là quay sang phải khung hình."""
+    """Mận cao 1,6 m, đứng tại `at`; turn: độ, 0 là nhìn ra máy quay, dương là quay sang phải khung hình."""
     with bpy.data.libraries.load(str(ASSETS / "man.blend")) as (_, into):
         into.objects = ["Man"]
     o = into.objects[0]

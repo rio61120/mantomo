@@ -11,7 +11,7 @@ from mathutils import Matrix, Vector
 sys.path.insert(0, str(Path(sys.argv[-1]) / "scripts" / "toon3d"))
 import kit
 
-METRE = 0.15      # một đơn vị của clip-to-2D
+METRE = 0.17678      # một đơn vị của clip-to-2D; Mận cao 1,6 m
 BELLY = (0, 0, 3.4)      # chỗ giấu những gì một dáng không dùng tới
 OUT = Path(__file__).resolve().parents[1] / "assets" / "man.blend"
 
@@ -115,7 +115,7 @@ POSES = {
     "dig_up": digging("up", turn=-38, lean=-2, twist=-18, nod=2, face="happy", look=(-0.5, 0)),
     "walk": stepping(1),
     "walk_2": stepping(-1),
-    "sit": dict(do="sit", seat=1.2, face="happy"),      # mặt ghế cao 0,18 m
+    "sit": dict(do="sit", seat=1.2, face="happy"),      # mặt ghế cao 0,21 m
     "lie": dict(do="lie", face="asleep", **both("belly", "flat")),      # nằm ngửa, hông ở gốc, đầu về +y
 }
 

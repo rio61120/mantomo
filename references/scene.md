@@ -1,6 +1,6 @@
 # Dựng cảnh
 
-`scene.py` bắt đầu bằng `from kit import *`. Đơn vị mét, z lên trên, mặt đất ở z = 0, máy quay nhìn về +y, **mặt cắt ở y = 0**: thứ nằm trong đất phải có phần chạm y = 0 mới thấy được. Đất kéo dài từ x = -5,5 đến 5,5 và y = 0 đến 7. Mận cao 1,36 m, dùng làm thước.
+`scene.py` bắt đầu bằng `from kit import *`. Đơn vị mét, z lên trên, mặt đất ở z = 0, máy quay nhìn về +y, **mặt cắt ở y = 0**: thứ nằm trong đất phải có phần chạm y = 0 mới thấy được. Đất kéo dài từ x = -5,5 đến 5,5 và y = 0 đến 7. Mận cao 1,6 m, dùng làm thước.
 
 Đèn, trời, vật liệu và máy quay đã có sẵn, `scene.py` không tự đặt; màu thì chọn ở [mục dưới](#màu-của-phim).
 
@@ -105,8 +105,8 @@ Kích thước đồ vật theo mục [Tỉ lệ](#tỉ-lệ).
 | | |
 |---|---|
 | đi bộ | đổi `walk` và `walk_2` mỗi 0,2 đến 0,3 giây, cùng lúc `move(me, t, tới, dur)`; xoay người theo hướng đi bằng `key(me, "rotation_euler", góc, t, index=2)` |
-| `pose(me, t, "sit")` | ngồi lên vật cao 0,18 m đặt ngay dưới người |
-| `pose(me, t, "lie")` | nằm ngửa ngủ, hông ở gốc, dài 1,3 m; `turn=-90` thì đầu ở bên phải khung |
+| `pose(me, t, "sit")` | ngồi lên vật cao 0,21 m đặt ngay dưới người |
+| `pose(me, t, "lie")` | nằm ngửa ngủ, hông ở gốc, dài 1,53 m; `turn=-90` thì đầu ở bên phải khung |
 | `look(me, t, (x, y, z))` | quay đầu và người về phía điểm đó; gọi sau `pose` của dáng đang dùng. Ngồi thì chỉ quay đầu; `shock` và `think` có tay chạm đầu nên chỉ quay người |
 
 Mận có mặt lúc mở đầu, lúc hỏng nặng nhất và lúc khoe thành phẩm; ở các cảnh khác để công trình chiếm khung.
@@ -126,7 +126,7 @@ Mận có mặt lúc mở đầu, lúc hỏng nặng nhất và lúc khoe thành
 
 ## Tỉ lệ
 
-**Cảnh dùng thật:** Mận, đồ vật và nhà cửa cùng một tỉ lệ, theo kích thước thật. Mận luôn cao 1,36 m, không phóng to thu nhỏ. Vật phóng đại không bao giờ nằm chung khung với Mận hay đồ thật.
+**Cảnh dùng thật:** Mận, đồ vật và nhà cửa cùng một tỉ lệ, theo kích thước thật. Mận luôn cao 1,6 m, không phóng to thu nhỏ. Vật phóng đại không bao giờ nằm chung khung với Mận hay đồ thật.
 
 **Nhà, hố, đường:** cắt ngay tại chỗ, đúng tỉ lệ. Lớp quá mỏng thì được vẽ dày hơn cho dễ thấy.
 
