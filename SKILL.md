@@ -53,6 +53,7 @@ Một giọng duy nhất cho mọi phim: **Trí Phương** của VieNeu. Giọng
 - Tắt tiếng vẫn hiểu chuyện gì đang hỏng và được sửa ra sao.
 - Thứ đang được nói tới to, rõ, không bị chữ che, không bị cắt ở mép.
 - Nhà trông như nhà thật: tường nhạt, chỉ một, hai món có màu đậm; trắng ra trắng, không ám vàng.
+- Đúng [tỉ lệ](references/scene.md#tỉ-lệ): vật phóng đại không đứng chung khung với Mận; tắt tiếng, che chữ vẫn gọi được tên vật trước khi nó bị cắt.
 - Đúng các nguyên tắc ở cuối [references/scene.md](references/scene.md).
 - Không gì lơ lửng hay xuyên qua nhau; chân Mận chạm đất, không đứng trong đống đất.
 - Hai chất lỏng không chồng lên nhau: hiện cái này thì ẩn cái kia.
@@ -60,7 +61,7 @@ Một giọng duy nhất cho mọi phim: **Trí Phương** của VieNeu. Giọng
 
 ## Giới hạn
 
-- Một Mận, mười bốn dáng có sẵn, không nhép miệng: Mận phản ứng, không đối thoại.
+- Một Mận, mười bốn dáng có sẵn, không nhép miệng: Mận phản ứng, không đối thoại. Chưa có mẫu bàn tay cho cảnh cận.
 - Cần dáng chưa có thì hỏi chủ kênh trước. Được đồng ý mới thêm vào `POSES` trong [scripts/bake_man.py](scripts/bake_man.py) rồi chạy `~/.mantomo/blender/Blender.app/Contents/MacOS/Blender -b --factory-startup -P scripts/bake_man.py -- /đường/dẫn/clip-to-2D` (Linux: `~/.mantomo/blender/blender`). Cần repo `clip-to-2D` của chủ kênh. Lệnh ghi đè `assets/man.blend`, nên phim nào `render` lại sẽ dựng lại từ đầu.
 - Cố định ở mọi phim chỉ có Mận và giọng đọc. Màu, ánh sáng, loại đất chọn riêng cho từng phim trong `film.json`. `assets/look.json` là bộ có sẵn dùng chung: thêm vật liệu mới thì được, sửa cái đang có thì hỏi chủ kênh, vì phim nào `render` lại cũng đổi theo.
 - Lời, hình và đề tài tự làm; không chép kịch bản của kênh khác, không dùng logo thật.

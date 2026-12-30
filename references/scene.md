@@ -74,7 +74,7 @@ Không viết số giây cứng. Lấy mốc từ lời đọc, khi đọc lại
 
 Tên vật liệu lấy trong `assets/look.json`; thiếu thì thêm một dòng ở đó. Vật cần chi tiết thì ghép từ `lathe`, `pipe` và khối vát cạnh, đừng để một cái hộp trơn.
 
-Vật nhỏ (chuột máy tính, khoá kéo, bút bi): phóng lên rộng 2 đến 3 m, đặt trên bệ, giữ đúng tỉ lệ giữa các bộ phận. Trong phim đó Mận không còn là thước đo.
+Kích thước đồ vật theo mục [Tỉ lệ](#tỉ-lệ).
 
 ## Chuyển động
 
@@ -124,7 +124,24 @@ Mận có mặt lúc mở đầu, lúc hỏng nặng nhất và lúc khoe thành
 
 <!-- NHÁP: `stills` và `draft` in -->`stills` và `render` in `LƯU Ý` khi một cảnh quá ngắn hoặc quá dài, khi máy cắt đi mà người xem chưa kịp thấy kết quả (vật chưa xong, hoặc xong chưa đủ 0,4 giây, và cảnh sau không còn thấy nó), và khi một cảnh đứng yên quá 2 giây. Máy chỉ biết các hàm ở bảng trên; chuyển động tự đặt bằng `key` thì phải tự xem.
 
-## Phóng đại
+## Tỉ lệ
+
+**Cảnh dùng thật:** Mận, đồ vật và nhà cửa cùng một tỉ lệ, theo kích thước thật. Mận luôn cao 1,36 m, không phóng to thu nhỏ. Vật phóng đại không bao giờ nằm chung khung với Mận hay đồ thật.
+
+**Nhà, hố, đường:** cắt ngay tại chỗ, đúng tỉ lệ. Lớp quá mỏng thì được vẽ dày hơn cho dễ thấy.
+
+**Vật nhỏ** (chuột máy tính, khoá kéo, bút bi) đi theo thứ tự:
+
+1. Vật nguyên vẹn, cỡ thật, ở đúng chỗ người ta dùng nó, có Mận bên cạnh: 1 đến 2 giây, quay từ góc ba phần tư (`az` 30 đến 45).
+2. Cắt sang mô hình rộng 2 đến 3 m, dựng riêng ở xa (ví dụ quanh x = 30) trên bệ, có phông một màu phía sau. Góc đầu tiên còn nguyên vẹn, có `sign("Mô hình phóng đại", chỗ, t, until)`.
+3. Mặt cắt của chính mô hình đó: cùng đường bao, cùng màu vỏ, cùng tỉ lệ giữa các bộ phận. Dựng một hàm cho vật rồi gọi với hai cỡ, để vật thật và mô hình không lệch nhau.
+4. Quay lại cảnh dùng thật thì vật về cỡ thật.
+
+**Nhận ra vật trước khi cắt:** trước khi dựng phần bên trong, chạy `stills` rồi xem ảnh của góc nguyên vẹn trong `build/stills-*/` (ảnh chưa có chữ), thu còn rộng khoảng 360 px như trên điện thoại. Không đọc tên phim mà vẫn gọi được tên vật thì mới làm tiếp; chưa được thì thêm chi tiết đặc trưng (chuột có dây, hai nút, con lăn) hoặc sửa dáng.
+
+**Tay:** Mận chỉ có các dáng ở mục [Mận](#mận), không điều khiển được từng ngón. Cầm hay chạm thì quay cận để soát: tay chạm đúng chỗ, không xuyên, vật vừa tay. Cảnh cần ngón tay bấm, kéo mà chưa có mẫu bàn tay thì cho vật tự chuyển động; không lấy cục tròn thay ngón tay. Câu chuyện bắt buộc phải thấy tay thì báo chủ kênh.
+
+## Phóng đại chuyển động
 
 Thứ mắt thường không thấy được (bê tông co, thép nở vì nóng) thì phóng đại cho thấy, nhưng đúng chiều và đúng thứ tự: cái gì co thì vẽ co, cái gì xảy ra trước thì vẽ trước. Lúc đó đặt `sign("Hình phóng đại", chỗ, t, until)`. Bảng này tính vào giới hạn một bảng trong khung, nên không dùng cùng lúc với `ruler` hay bảng khác.
 
