@@ -20,7 +20,7 @@ Mẫu đầy đủ để bắt chước: [examples/san-gach](examples/san-gach).
 
 ## Các bước
 
-`M="python3 <thư mục skill>/scripts/mantomo.py"`. Lần đầu trên máy mới: `python3 <thư mục skill>/scripts/setup.py`.
+`M="python3 <thư mục skill>/scripts/mantomo.py"`. Lần đầu trên máy mới: `python3 <thư mục skill>/scripts/setup.py`. Trên Windows gõ `python` thay cho `python3`.
 
 | Bước | Việc | Xong khi |
 |---|---|---|

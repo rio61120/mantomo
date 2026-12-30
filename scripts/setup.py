@@ -10,13 +10,18 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 TOOLS = Path(os.environ.get("MANTOMO_TOOLS", Path.home() / ".mantomo"))
-PYTHON = TOOLS / "venv" / "bin" / "python"
+PYTHON = TOOLS / "venv" / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
 EAR = TOOLS / "ear"
 EAR_SITE = "https://huggingface.co/XDcobra/wav2vec2-large-xlsr-53-vietnamese-ONNX/resolve/3813586cd6ea90f063d0f06a699dc42121d62fe0/"
 EAR_FILES = ("vocab.json", "onnx/model_int8.onnx")
 SITE = "https://download.blender.org/release/Blender5.2/blender-5.2.6-"
 BLENDER = {"darwin": ("macos-arm64.dmg", "443a85db32d012141f7420a656f6eea6199a93e29fa32d306de087bb4b48abde", "Blender.app/Contents/MacOS/Blender"),
-           "linux": ("linux-x64.tar.xz", "cb46b4a3f2cb033e4a1813d024ca5b184bd8738194e5aca8e6d313cd8a4cde4e", "blender")}
+           "linux": ("linux-x64.tar.xz", "cb46b4a3f2cb033e4a1813d024ca5b184bd8738194e5aca8e6d313cd8a4cde4e", "blender"),
+           "win32": ("windows-x64.zip", "005457c5228eb777adadc3587a8d8eef864cac730b92001f6cffd1918c1f033e", "blender.exe")}
+
+if sys.platform == "win32":     # console Windows mặc định không in được tiếng Việt
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8", errors="replace")
 
 
 def blender():
@@ -25,7 +30,9 @@ def blender():
 
 def environment():
     """Trên Mac dùng chứng chỉ của hệ thống để chạy được sau proxy công ty."""
-    env = {**os.environ, "PYTHONUTF8": "1", "PATH": f"{os.environ['PATH']}:/opt/homebrew/bin:/usr/local/bin"}
+    env = {**os.environ, "PYTHONUTF8": "1"}
+    if sys.platform != "win32":
+        env["PATH"] = f"{env['PATH']}:/opt/homebrew/bin:/usr/local/bin"
     if (TOOLS / "ca.pem").is_file():
         env.update({k: str(TOOLS / "ca.pem") for k in ("SSL_CERT_FILE", "PIP_CERT", "CURL_CA_BUNDLE")})
     return env
@@ -79,9 +86,9 @@ def install_blender(env):
 
 if __name__ == "__main__":
     if sys.platform not in BLENDER or sys.version_info < (3, 11):
-        sys.exit("cần macOS (Apple Silicon) hoặc Linux x64, và Python 3.11 trở lên")
+        sys.exit("cần macOS (Apple Silicon), Linux x64 hoặc Windows x64, và Python 3.11 trở lên")
     if not shutil.which("ffmpeg", path=environment()["PATH"]):
-        sys.exit("cần ffmpeg: brew install ffmpeg, hoặc sudo apt install ffmpeg")
+        sys.exit("cần ffmpeg: brew install ffmpeg, sudo apt install ffmpeg, hoặc winget install Gyan.FFmpeg")
     TOOLS.mkdir(parents=True, exist_ok=True)
     certificates()
     print("1/2 Python và bộ nhận dạng tiếng Việt...", flush=True)

@@ -4,7 +4,7 @@ Skill làm video dọc 3D mặt cắt cho kênh **Mận Tò Mò**: từ một đ
 
 ## Cài
 
-Cần macOS (Apple Silicon) hoặc Linux x64, Python 3.11 trở lên và ffmpeg.
+Cần macOS (Apple Silicon), Linux x64 hoặc Windows x64, Python 3.11 trở lên và ffmpeg. Trên Windows cài bằng `winget install Python.Python.3.12 Gyan.FFmpeg` rồi gõ `python` thay cho `python3`.
 
 ```bash
 git clone https://github.com/rio61120/mantomo ~/.claude/skills/mantomo
