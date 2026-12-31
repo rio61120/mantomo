@@ -257,6 +257,28 @@ def cloud(at, radius, count, seed):
     return p / np.linalg.norm(p, axis=1)[:, None] * radius * rng.uniform(0.55, 1, (count, 1)) * (1, 1, 0.8) + np.array(at)
 
 
+def chair(at, turn=0.0, lift=0.0, material="wood"):
+    """Ghế đúng chỗ cho dáng ngồi. at: điểm trên sàn, `turn` như của man(). Mận đặt ở (x, y, z + lift), mặt ghế cao lift + 0,21 m.
+    lift > 0 (ngồi cao cho tới bàn) thì có thanh gác chân gắn vào ghế. Trả về cả ghế, move được."""
+    g = mesh("chair", [(0, 0, 0)], [], None, at)
+    g.rotation_euler.z = math.radians(turn)
+
+    def part(size, at, material):
+        box(size, at, material, 0.008).parent = g
+
+    # trục -y của ghế là phía trước; số đo lấy theo mông và bàn chân của dáng sit
+    part((0.44, 0.3, 0.05), (0, -0.02, lift + 0.185), material)
+    part((0.44, 0.05, 0.46), (0, 0.155, lift + 0.41), material)
+    for x in (-0.19, 0.19):
+        for y in (0.12, -0.14):
+            part((0.04, 0.04, lift + 0.16), (x, y, (lift + 0.16) / 2), "iron")
+    if lift > 0.05:
+        part((0.42, 0.2, 0.03), (0, -0.34, lift - 0.015), "iron")
+        for x in (-0.19, 0.19):
+            part((0.03, 0.14, 0.03), (x, -0.2, lift - 0.015), "iron")
+    return g
+
+
 def potted(at, radius=0.34, bloom="leaf", seed=1):
     """Chậu đất trồng cây; bloom="flower" thì có hoa."""
     pot = lathe([(0.15, 0), (0.22, 0.28), (0.25, 0.3), (0.25, 0.35), (0.21, 0.35), (0.2, 0.3)], at, "clay")

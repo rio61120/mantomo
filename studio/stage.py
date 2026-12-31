@@ -76,6 +76,7 @@ def hide(o, t):
 
 def move(o, t, to, dur=0.5, hop=0.0):
     """Đi từ chỗ đang đứng tới `to`; hop: nhảy cao bao nhiêu mét giữa đường."""
+    dur = max(dur, 1.01 / FPS)      # ngắn hơn một khung thì hai mốc đè nhau, vật bị dời từ đầu phim
     act(o, t, dur)
     a, b = o.location.copy(), Vector(to)
     key(o, "location", a, t)
@@ -277,7 +278,7 @@ def film_shots():
         last = frame(shots[i + 1]["t"]) - 1 if i + 1 < len(shots) else max(scene.frame_end, frame(s["t"]) + 1)      # xem vài câu đầu thì cảnh cuối nằm ngoài phim
         s["frames"] = (frame(s["t"]), last)
         lens = bpy.data.cameras.new(f"shot {i + 1}")
-        lens.lens, lens.dof.use_dof, lens.dof.aperture_fstop = c["lens_mm"], True, c["fstop"] * s["dist"]
+        lens.lens, lens.dof.use_dof, lens.dof.aperture_fstop = c["lens_mm"], True, max(c["fstop_min"], c["fstop"] * s["dist"])
         s["camera"] = cam = link(lens.name, lens)
         for f, u in ((s["frames"][0], 0), (last, 1)):
             az, el, d = math.radians(s["az"] + s["orbit"] * (u - 0.5)), math.radians(s["el"]), s["dist"] * (1 + (s["push"] - 1) * u)

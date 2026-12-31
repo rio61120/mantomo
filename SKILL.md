@@ -52,6 +52,8 @@ Một giọng duy nhất cho mọi phim: **Trí Phương** của VieNeu. Giọng
 - Nhà trông như nhà thật: tường nhạt, chỉ một, hai món có màu đậm; trắng ra trắng, không ám vàng.
 - Đúng [tỉ lệ](references/scene.md#tỉ-lệ): vật phóng đại không đứng chung khung với Mận; tắt tiếng, che chữ vẫn gọi được tên vật trước khi nó bị cắt.
 - Đúng các nguyên tắc ở cuối [references/scene.md](references/scene.md).
+- Vật đang nói tới khác màu với mặt đặt nó, không chìm vào nền.
+- Cảnh ngồi: mông nằm trên mặt ghế, lưng ghế ngay sau lưng, chỗ gác chân không trông như cái ghế thứ hai.
 - Không gì lơ lửng hay xuyên qua nhau; chân Mận chạm đất, không đứng trong đống đất.
 - Hai chất lỏng không chồng lên nhau: hiện cái này thì ẩn cái kia.
 - Vật liệu mềm thì trùng xuống, vật nặng thì rơi và nảy; không gì tự nhiên xuất hiện.

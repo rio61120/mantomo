@@ -1,6 +1,6 @@
 {
   "video": {"width": 1080, "height": 1920, "fps": 30, "samples": 24},
-  "camera": {"lens_mm": 50, "fstop": 0.35, "push": 0.92, "orbit_deg": 4},
+  "camera": {"lens_mm": 50, "fstop": 0.35, "fstop_min": 2.8, "push": 0.92, "orbit_deg": 4},
   "light": "trong",
   "lights": {
     "trong":   {"hdri": "city.exr", "hdri_turn_deg": 120, "hdri_strength": 0.42, "sun_elevation_deg": 42, "sun_azimuth_deg": -38, "sun_strength": 5.2, "sun_color": "#fff8ef", "sun_softness_deg": 3, "horizon": "#d8ebf5", "zenith": "#3b86cf", "cloud": "#ffffff", "exposure": 0.1},

@@ -105,7 +105,7 @@ Kích thước đồ vật theo mục [Tỉ lệ](#tỉ-lệ).
 | | |
 |---|---|
 | đi bộ | đổi `walk` và `walk_2` mỗi 0,2 đến 0,3 giây, cùng lúc `move(me, t, tới, dur)`; xoay người theo hướng đi bằng `key(me, "rotation_euler", góc, t, index=2)` |
-| `pose(me, t, "sit")` | ngồi lên vật cao 0,21 m đặt ngay dưới người |
+| `pose(me, t, "sit")` | ngồi trên mặt cao 0,21 m so với gốc Mận. Ngồi ghế thì dùng `chair((x, y, 0), turn, lift)`, đặt Mận ở `(x, y, lift)` cùng `turn`; không tự ghép ghế bằng hộp. `lift` để tay tới mặt bàn |
 | `pose(me, t, "lie")` | nằm ngửa ngủ, hông ở gốc, dài 1,53 m; `turn=-90` thì đầu ở bên phải khung |
 | `look(me, t, (x, y, z))` | quay đầu và người về phía điểm đó; gọi sau `pose` của dáng đang dùng. Ngồi thì chỉ quay đầu; `shock` và `think` có tay chạm đầu nên chỉ quay người |
 
@@ -138,6 +138,8 @@ Mận có mặt lúc mở đầu, lúc hỏng nặng nhất và lúc khoe thành
 4. Quay lại cảnh dùng thật thì vật về cỡ thật.
 
 **Nhận ra vật trước khi cắt:** trước khi dựng phần bên trong, chạy `stills` rồi xem ảnh của góc nguyên vẹn trong `build/stills-*/` (ảnh chưa có chữ), thu còn rộng khoảng 360 px như trên điện thoại. Không đọc tên phim mà vẫn gọi được tên vật thì mới làm tiếp; chưa được thì thêm chi tiết đặc trưng (chuột có dây, hai nút, con lăn) hoặc sửa dáng.
+
+**Thấy rõ:** vật nhỏ đang được nói phải khác màu với mặt đặt nó (chuột gỗ không đặt trên bàn gỗ cùng màu), và không bị vật khác che ở góc máy đó.
 
 **Tay:** Mận chỉ có các dáng ở mục [Mận](#mận), không điều khiển được từng ngón. Cầm hay chạm thì quay cận để soát: tay chạm đúng chỗ, không xuyên, vật vừa tay. Cảnh cần ngón tay bấm, kéo mà chưa có mẫu bàn tay thì cho vật tự chuyển động; không lấy cục tròn thay ngón tay. Câu chuyện bắt buộc phải thấy tay thì báo chủ kênh.
 
