@@ -8,7 +8,7 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Vector
 
-from look import mat
+from look import LOOK, mat
 from shapes import bevel, box, carve, cutter, inside, lathe, leaves, link, mesh, pipe, scatter
 from shared import ASSETS, FPS
 from stage import act, frame, grow, hide, key, show, signs, sound
@@ -16,22 +16,28 @@ from stage import act, frame, grow, hide, key, show, signs, sound
 
 # ---------- đất và thứ đổ vào hố ----------
 def ground(cuts=(), width=11.0, back=7.0, depth=6.0, top="grass", seed=5):
-    """Khối đất cắt đôi ở y = 0, khoét bởi `cuts`. top: "grass", hoặc tên vật liệu lát mặt như "tile", "asphalt"."""
-    earth = box((width, back, depth), (0, 0, 0), "soil", edge=0)
-    earth.data.transform(_shift(0, back / 2, -depth / 2))
-    for c in cuts:
-        carve(earth, c)
+    """Đất. Có `cuts` thì là khối cắt đôi ở y = 0; không có thì là mặt sân liền, không lộ mặt cắt. top: "grass", hoặc tên vật liệu lát mặt như "tile", "asphalt"."""
+    if cuts:
+        earth = box((width, back, depth), (0, 0, 0), "soil", edge=0)
+        earth.data.transform(_shift(0, back / 2, -depth / 2))
+        for c in cuts:
+            carve(earth, c)
+    else:
+        # không có gì dưới đất để xem: trải rộng quá tầm máy quay
+        earth = box((80, 80, 0.12), (0, 0, 0), top, edge=0)
+        earth.data.transform(_shift(0, 0, -0.06 if top == "grass" else 0.0))
     rnd = random.Random(seed)
 
     def free(p, gap=0.05):
         return not any(inside(c, p, gap) for c in cuts)
 
-    face = [(rnd.uniform(-width / 2, width / 2), 0.0, -rnd.uniform(0.25, depth)) for _ in range(520)]
-    scatter([p for p in face if free(p)], (0.015, 0.075), "stone", seed=seed)
+    if cuts:
+        face = [(rnd.uniform(-width / 2, width / 2), 0.0, -rnd.uniform(0.25, depth)) for _ in range(520)]
+        scatter([p for p in face if free(p)], (0.015, 0.075), "stone", seed=seed)
     if top == "grass":
         spots = [(rnd.uniform(-width / 2, width / 2), rnd.uniform(0.0, back), -0.01) for _ in range(26000)]
         leaves([p for p in spots if free(p)], 0.13, 0.016, "grass", up=0.8, seed=seed)
-    else:
+    elif cuts:
         slab = box((width, back, 0.06), (0, 0, 0), top, edge=0)
         slab.data.transform(_shift(0, back / 2, 0.03))
         for c in cuts:
@@ -127,6 +133,37 @@ def yard(back=7.0, width=11.0):
         potted((x, back - 0.45, 0), 0.34, bloom, seed=i)
     tree((-4.9, back + 1.6, 0), 4.6)
     palm((4.7, back + 0.9, 0), 3.4)
+
+
+def _house(x, y, width, high, wall, rnd):
+    """Nhà hàng xóm nhìn từ xa: tường, mái hai dốc, cửa; đêm thì có cửa sổ sáng đèn."""
+    box((width, 2.4, high), (x, y + 1.2, high / 2), wall)
+    ridge, half = high + rnd.uniform(0.8, 1.3), width / 2 + 0.25
+    v = [(x + i, j, k) for i in (-half, half) for j, k in ((y - 0.35, high), (y + 1.2, ridge), (y + 2.75, high))]
+    mesh("roof", v, [(0, 3, 4, 1), (1, 4, 5, 2), (0, 1, 2), (3, 5, 4)], "roof")
+    box((0.9, 0.08, 1.9), (x, y - 0.02, 0.95), "shutter")
+    for side in (-1, 1):
+        wx = x + side * width * 0.3
+        box((0.86, 0.06, 0.96), (wx, y - 0.01, 1.6), "white")
+        lit = LOOK["light"] == "dem" and rnd.random() < 0.75
+        box((0.7, 0.08, 0.8), (wx, y - 0.03, 1.6), "lamp" if lit else "shutter")
+
+
+def village(x=0.0, back=7.0, seed=8):
+    """Xóm quanh yard(): nhà hai bên, một dãy nhà phía xa, cây xen giữa. Mọi thứ nằm sau y = back nên không che mặt cắt. x: cùng độ dời với yard()."""
+    rnd = random.Random(seed)
+    box((90, 36, 0.1), (x, back + 18, -0.09), "concrete")
+    walls = ("house_b", "house_c", "house")
+    # (độ lệch ngang, lùi ra sau, bề ngang, cao)
+    near = ((-9.6, 1.4, 4.2, 2.7), (-15.0, 0.6, 4.6, 3.4), (8.8, 1.8, 4.0, 3.0), (14.2, 0.8, 4.4, 2.6))
+    far = tuple((dx + rnd.uniform(-0.8, 0.8), rnd.uniform(8.5, 12.0), rnd.uniform(3.6, 4.8), rnd.uniform(2.6, 4.6)) for dx in range(-24, 25, 6))
+    for i, (dx, dy, width, high) in enumerate(near + far):
+        _house(x + dx, back + dy, width, high, walls[i % 3], rnd)
+    for i, dx in enumerate((-21, -12.3, -6.5, 1.5, 6.6, 11.6, 19)):
+        tall = rnd.uniform(3.6, 5.2)
+        at = (x + dx, back + rnd.uniform(5.5, 7.5), tall * 0.72)
+        pipe([(at[0], at[1], 0), at], 0.12, "bark")
+        leaves(cloud(at, tall * 0.28, 700, seed + i), 0.3, 0.16, "leaf", seed=seed + i)
 
 
 # ---------- phòng trong nhà ----------

@@ -5,7 +5,7 @@ description: Use when the user wants a short vertical 3D cutaway video that expl
 
 # Mận Tò Mò
 
-Video dọc 3D cắt đôi mặt đất, cho thấy một công trình được xây từ chỗ làm ẩu tới chỗ làm đúng. Mận là nhân vật duy nhất. Giọng đọc là đồng hồ: mọi chuyển động và góc máy bám theo chữ đang được nói.
+Video dọc 3D mặt cắt, cho thấy một thứ được làm từ chỗ làm ẩu tới chỗ làm đúng. Chỉ cắt đôi thứ cần nhìn vào bên trong: chuyện xảy ra dưới đất mới cắt đất. Mận là nhân vật duy nhất. Giọng đọc là đồng hồ: mọi chuyển động và góc máy bám theo chữ đang được nói.
 
 Trả lời bằng ngôn ngữ của người dùng.
 
@@ -52,6 +52,7 @@ Một giọng duy nhất cho mọi phim: **Trí Phương** của VieNeu. Giọng
 - Nhà trông như nhà thật: tường nhạt, chỉ một, hai món có màu đậm; trắng ra trắng, không ám vàng.
 - Đúng [tỉ lệ](references/scene.md#tỉ-lệ): vật phóng đại không đứng chung khung với Mận; tắt tiếng, che chữ vẫn gọi được tên vật trước khi nó bị cắt.
 - Đúng các nguyên tắc ở cuối [references/scene.md](references/scene.md).
+- Cảnh toàn có đủ [ba lớp và đúng dịp](references/scene.md#cảnh-toàn-phải-sống-động), không trống trải.
 - Vật đang nói tới khác màu với mặt đặt nó, không chìm vào nền.
 - Cảnh ngồi: mông nằm trên mặt ghế, lưng ghế ngay sau lưng, chỗ gác chân không trông như cái ghế thứ hai.
 - Không gì lơ lửng hay xuyên qua nhau; chân Mận chạm đất, không đứng trong đống đất.

@@ -1,6 +1,6 @@
 # Dựng cảnh
 
-`scene.py` bắt đầu bằng `from kit import *`. Đơn vị mét, z lên trên, mặt đất ở z = 0, máy quay nhìn về +y, **mặt cắt ở y = 0**: thứ nằm trong đất phải có phần chạm y = 0 mới thấy được. Đất kéo dài từ x = -5,5 đến 5,5 và y = 0 đến 7. Mận cao 1,6 m, dùng làm thước.
+`scene.py` bắt đầu bằng `from kit import *`. Đơn vị mét, z lên trên, mặt đất ở z = 0, máy quay nhìn về +y, **mặt cắt ở y = 0**: thứ nằm trong đất phải có phần chạm y = 0 mới thấy được. Đất có hố kéo dài từ x = -5,5 đến 5,5 và y = 0 đến 7. Mận cao 1,6 m, dùng làm thước.
 
 Đèn, trời, vật liệu và máy quay đã có sẵn, `scene.py` không tự đặt; màu thì chọn ở [mục dưới](#màu-của-phim).
 
@@ -50,8 +50,9 @@ Không viết số giây cứng. Lấy mốc từ lời đọc, khi đọc lại
 |---|---|
 | `hole = pit(rộng, sâu_vào, cao, x=0)` | hình cái hố |
 | `cutter(lathe(...))`, `cutter(box(..., None))` | hố hình khác: giếng, đường hầm, rãnh |
-| `ground(cuts=[hole], top="grass")` | đất nhiều lớp; `top` là `grass` hoặc một vật liệu như `tile`, `asphalt` |
+| `ground(cuts=[hole], top="grass")` | đất nhiều lớp; `top` là `grass` hoặc một vật liệu như `tile`, `asphalt`. Chuyện không xảy ra dưới đất (pháo hoa, đồ trên bàn) thì bỏ `cuts`: được mặt sân liền, không lộ đất |
 | `yard()` | nhà, tường rào, cây: dùng cho mọi phim ngoài trời |
+| `village()` | cả xóm quanh `yard()`: nhà hai bên, dãy nhà xa, cây; đêm thì cửa sổ sáng. Dùng khi có cảnh toàn thấy chân trời. Dời `yard()` thì truyền cùng độ dời `x` |
 | `dig(hole, t, dur)` | hố sâu dần |
 | `lining(hole, "concrete", 0.12)` | lớp áo thành hố; `level(...)` để đổ dần từ đáy, `drape(...)` để trùng xuống như bạt |
 | `fill(hole, "water", rim=-1.6)` | nước, cát, bê tông trong hố; `rim` dưới đáy là đang rỗng |
@@ -170,6 +171,16 @@ Thứ mắt thường không thấy được (bê tông co, thép nở vì nóng
 
 Cảnh cần thứ bộ dựng chưa có và không ghép được từ các khối ở trên thì báo chủ kênh: cảnh nào, thiếu gì. Không thay bằng một cảnh gần giống mà làm sai nguyên lí.
 
+## Cảnh toàn phải sống động
+
+Cảnh mở đầu, cảnh kết và mọi cảnh toàn ngoài trời:
+
+- **Ba lớp:** tiền cảnh (rào, chậu, đồ đang dùng), trung cảnh (Mận, vật chính), hậu cảnh (xóm, cây). Không để nhà đứng trơ giữa sân hay trời.
+- **Đúng dịp:** phim gắn với lễ, mùa, giờ trong ngày (Tết, Trung thu, mùa mưa) thì tắt tiếng, che chữ vẫn nhận ra. Đồ trang trí ghép từ các [khối](#khối), màu đậm được dùng nhiều hơn ngày thường.
+- **Có chuyển động nhỏ:** đèn, dây treo, lá lay nhẹ, không giành mắt với vật chính.
+
+Cảnh cận giải thích kỹ thuật thì ngược lại: gọn, chỉ giữ thứ đang nói.
+
 ## Để người xem hiểu và tin
 
 **Giải thích**
@@ -180,7 +191,7 @@ Cảnh cần thứ bộ dựng chưa có và không ghép được từ các kh�
 
 **Chuyển động**
 
-- Mỗi lúc một thứ chuyển động chính, đúng chữ đang gọi tên nó. Thứ khác đứng yên, trừ nước và cá.
+- Mỗi lúc một thứ chuyển động chính, đúng chữ đang gọi tên nó. Thứ khác đứng yên, trừ nước, cá và chuyển động nhỏ ở [cảnh toàn](#cảnh-toàn-phải-sống-động).
 - Trước cú hỏng lớn, để mọi thứ yên khoảng nửa giây, rồi cho sập thật nhanh.
 - Hỏng theo thứ tự: dấu hiệu nhỏ (`crack`, rung), đứt gãy (`shatter`, `burst`), hậu quả nằm lại. Mận phản ứng sau đó vài khung hình, không trước.
 - Vật nặng rơi nhanh, nảy ít; vật mềm đến sau và trùng xuống; nước dâng chậm dần. Không gì chuyển động đều đều từ đầu tới cuối.
