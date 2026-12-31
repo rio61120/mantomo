@@ -227,10 +227,10 @@ def shovel(o, t, hits=4, beat=0.62):
 
 
 # ---------- máy quay ----------
-def shot(t, look, dist, az=10, el=18, push=None, orbit=None):
+def shot(t, look, dist, az=10, el=18, push=None, orbit=None, fstop=None):
     """Từ giây t, máy nhìn vào điểm `look` từ khoảng cách `dist`; az: độ lệch sang phải, el: độ cao. Khung cao 0,72 x dist, rộng 0,4 x dist.
-    Cảnh kéo dài tới cảnh sau; máy luôn tiến chậm (push < 1) và lượn nhẹ (orbit, độ)."""
-    shots.append({"t": t, "look": Vector(look), "dist": dist, "az": az, "el": el, "push": push or LOOK["camera"]["push"],
+    fstop: nhỏ hơn thì hậu cảnh mờ hơn. Cảnh kéo dài tới cảnh sau; máy luôn tiến chậm (push < 1) và lượn nhẹ (orbit, độ)."""
+    shots.append({"t": t, "fstop": fstop, "look": Vector(look), "dist": dist, "az": az, "el": el, "push": push or LOOK["camera"]["push"],
                   "orbit": LOOK["camera"]["orbit_deg"] if orbit is None else orbit})
 
 
@@ -278,9 +278,12 @@ def film_shots():
         last = frame(shots[i + 1]["t"]) - 1 if i + 1 < len(shots) else max(scene.frame_end, frame(s["t"]) + 1)      # xem vài câu đầu thì cảnh cuối nằm ngoài phim
         s["frames"] = (frame(s["t"]), last)
         lens = bpy.data.cameras.new(f"shot {i + 1}")
-        lens.lens, lens.dof.use_dof, lens.dof.aperture_fstop = c["lens_mm"], True, max(c["fstop_min"], c["fstop"] * s["dist"])
+        lens.lens, lens.dof.use_dof, lens.dof.aperture_fstop = c["lens_mm"], True, s["fstop"] or max(c["fstop_min"], c["fstop"] * s["dist"])
         s["camera"] = cam = link(lens.name, lens)
-        for f, u in ((s["frames"][0], 0), (last, 1)):
+        steps = 1 + int(abs(s["orbit"]) // 15)      # lượn rộng thì thêm mốc để máy đi theo cung tròn, không cắt thẳng lại gần vật
+        for k in range(steps + 1):
+            u = k / steps
+            f = s["frames"][0] + (last - s["frames"][0]) * u
             az, el, d = math.radians(s["az"] + s["orbit"] * (u - 0.5)), math.radians(s["el"]), s["dist"] * (1 + (s["push"] - 1) * u)
             way = Vector((math.sin(az) * math.cos(el), -math.cos(az) * math.cos(el), math.sin(el)))
             cam.location, cam.rotation_euler, lens.dof.focus_distance = s["look"] + way * d, way.to_track_quat("Z", "Y").to_euler(), d

@@ -53,6 +53,7 @@ Không viết số giây cứng. Lấy mốc từ lời đọc, khi đọc lại
 | `ground(cuts=[hole], top="grass")` | đất nhiều lớp; `top` là `grass` hoặc một vật liệu như `tile`, `asphalt`. Chuyện không xảy ra dưới đất (pháo hoa, đồ trên bàn) thì bỏ `cuts`: được mặt sân liền, không lộ đất |
 | `yard()` | nhà, tường rào, cây: dùng cho mọi phim ngoài trời |
 | `village()` | cả xóm quanh `yard()`: nhà hai bên, dãy nhà xa, cây; đêm thì cửa sổ sáng. Dùng khi có cảnh toàn thấy chân trời. Dời `yard()` thì truyền cùng độ dời `x` |
+| `yard(style="pho")`, `village(style="pho")` | phố hiện đại: nhà ống nhiều tầng, ban công, mái hiên bạt, cửa sáng, cột đèn. Luôn dùng chung một `style`; mặc định là xóm quê |
 | `dig(hole, t, dur)` | hố sâu dần |
 | `lining(hole, "concrete", 0.12)` | lớp áo thành hố; `level(...)` để đổ dần từ đáy, `drape(...)` để trùng xuống như bạt |
 | `fill(hole, "water", rim=-1.6)` | nước, cát, bê tông trong hố; `rim` dưới đáy là đang rỗng |
@@ -114,7 +115,7 @@ Mận có mặt lúc mở đầu, lúc hỏng nặng nhất và lúc khoe thành
 
 ## Máy quay
 
-`shot(t, nhìn_vào, dist, az, el)` cắt sang góc mới từ giây `t`. Khung hình cao 0,72 × `dist`, rộng 0,4 × `dist`: công trình rộng 4 m cần `dist` 12 đến 13 để không chạm mép.
+`shot(t, nhìn_vào, dist, az, el)` cắt sang góc mới từ giây `t`. Thêm `fstop=1.6` thì hậu cảnh mờ hẳn, dùng khi quay cận mà phía sau đông đồ. Khung hình cao 0,72 × `dist`, rộng 0,4 × `dist`: công trình rộng 4 m cần `dist` 12 đến 13 để không chạm mép.
 
 - Mỗi 1,5 đến 3 giây một góc; câu dài thì hai góc. Cảnh đầu bắt đầu ở giây 0.
 - Đổi rõ giữa hai góc liền nhau: `az` sang bên kia (từ 10 sang -12), hoặc đổi cỡ từ toàn (12) sang cận (3 đến 5).

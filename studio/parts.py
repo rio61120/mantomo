@@ -107,10 +107,53 @@ def level(o, t, z, dur=1.0):
 
 
 # ---------- sân nhà Việt Nam ----------
-def yard(back=7.0, width=11.0):
-    """Nhà cấp bốn mái ngói, cửa gỗ xanh, tường rào thấp, chum nước, chậu hoa. Dùng chung để mọi phim cùng một xóm."""
+def _tube(x, y, width, floors, wall, rnd):
+    """Nhà ống phố: cửa kính tầng trệt có mái hiên bạt, các tầng trên có cửa sáng và ban công, mái bằng. y: mặt tiền."""
+    step, night = 2.3, LOOK["light"] == "dem"
+    high = floors * step + 0.2
+    box((width - 0.06, 2.6, high), (x, y + 1.3, high / 2), wall)
+    box((width, 2.7, 0.22), (x, y + 1.3, high + 0.1), "white")
+    box((width - 0.5, 0.08, 1.75), (x, y - 0.02, 0.88), "pane" if night else "glass")
+    for dx in (-(width - 0.5) / 2, 0.0, (width - 0.5) / 2):
+        box((0.07, 0.1, 1.75), (x + dx, y - 0.05, 0.88), "iron")
+    awning = box((width - 0.2, 0.75, 0.06), (x, y - 0.34, 2.02), "tube")
+    awning.rotation_euler.x = math.radians(16)
+    for floor in range(1, floors):
+        z = floor * step
+        lit = night and rnd.random() < 0.45
+        box((width * 0.68 + 0.14, 0.08, 1.54), (x, y - 0.01, z + 0.9), "white")
+        box((width * 0.68, 0.1, 1.42), (x, y - 0.03, z + 0.9), "pane" if lit else "sign" if night else "glass")
+        box((0.07, 0.12, 1.42), (x, y - 0.05, z + 0.9), "white")
+        box((width - 0.14, 0.6, 0.14), (x, y - 0.26, z + 0.1), "white")      # ban công
+        box((width - 0.2, 0.05, 0.05), (x, y - 0.52, z + 0.75), "iron")
+        bars = int((width - 0.2) / 0.22)
+        for i in range(bars + 1):
+            box((0.03, 0.03, 0.6), (x - (width - 0.2) / 2 + i * (width - 0.2) / bars, y - 0.52, z + 0.45), "iron", 0.004)
+        if rnd.random() < 0.6:
+            at = (x + rnd.choice((-1, 1)) * width * 0.3, y - 0.34, z + 0.38)
+            leaves(cloud(at, 0.24, 160, rnd.randrange(999)), 0.11, 0.06, "leaf", seed=rnd.randrange(999))
+    if rnd.random() < 0.5:      # bồn nước trên mái
+        lathe([(0.38, 0), (0.38, 0.8), (0.1, 0.95)], (x + rnd.uniform(-0.3, 0.3), y + 1.4, high + 0.2), "steel", 24)
+
+
+def _lamppost(x, y):
+    pipe([(x, y, 0), (x, y, 3.0), (x + 0.35, y, 3.25)], 0.045, "iron")
+    lathe([(0.04, 0), (0.14, 0.08), (0.1, 0.18)], (x + 0.4, y, 3.1), "lamp", 16)
+
+
+def yard(back=7.0, width=11.0, style="que"):
+    """style="pho": ba nhà ống, cột đèn, chậu hoa. Kiểu "que": Nhà cấp bốn mái ngói, cửa gỗ xanh, tường rào thấp, chum nước, chậu hoa. Dùng chung để mọi phim cùng một xóm."""
     y = back + 0.3
     box((width + 12, 3, 0.1), (0, back + 1.5, -0.03), "concrete")
+    if style == "pho":
+        rnd = random.Random(4)
+        for x, w, floors, wall in ((-3.15, 2.5, 3, "house_b"), (-0.6, 2.6, 2, "house"), (1.95, 2.5, 3, "house_c")):
+            _tube(x, y + 0.3, w, floors, wall, rnd)
+        for i, (x, bloom) in enumerate(((-3.9, "flower"), (-1.9, "leaf"), (0.7, "flower"), (2.9, "leaf"))):
+            potted((x, back - 0.3, 0), 0.28, bloom, seed=i)
+        _lamppost(-5.0, back - 0.4)
+        _lamppost(3.8, back - 0.4)
+        return
     box((7.6, 0.3, 3.3), (-0.6, y + 1.2, 1.65), "house")
     box((7.7, 0.36, 0.5), (-0.6, y + 1.18, 0.25), "stone")
     box((8.2, 0.7, 0.14), (-0.6, y + 0.85, 3.32), "white")
@@ -149,11 +192,19 @@ def _house(x, y, width, high, wall, rnd):
         box((0.7, 0.08, 0.8), (wx, y - 0.03, 1.6), "lamp" if lit else "shutter")
 
 
-def village(x=0.0, back=7.0, seed=8):
-    """Xóm quanh yard(): nhà hai bên, một dãy nhà phía xa, cây xen giữa. Mọi thứ nằm sau y = back nên không che mặt cắt. x: cùng độ dời với yard()."""
+def village(x=0.0, back=7.0, seed=8, style="que"):
+    """Xóm quanh yard(): nhà hai bên, một dãy nhà phía xa, cây xen giữa. Mọi thứ nằm sau y = back nên không che mặt cắt. x, style: cùng độ dời và kiểu với yard()."""
     rnd = random.Random(seed)
     box((90, 36, 0.1), (x, back + 18, -0.09), "concrete")
     walls = ("house_b", "house_c", "house")
+    if style == "pho":
+        for i, dx in enumerate((-17.0, -14.4, -11.8, -9.2, -6.6, 5.4, 8.0, 10.6, 13.2, 15.8)):      # dãy phố hai bên
+            _tube(x + dx, back + 0.6, 2.6, rnd.choice((2, 2, 3)), walls[i % 3], rnd)
+        for i, dx in enumerate(range(-24, 25, 4)):      # dãy phía sau, cao hơn
+            _tube(x + dx + rnd.uniform(-0.5, 0.5), back + rnd.uniform(9, 12), 3.4, rnd.choice((3, 3, 4)), walls[(i + 1) % 3], rnd)
+        for dx in (-13.1, -7.9, 9.3, 14.5):
+            _lamppost(x + dx, back - 0.4)
+        return
     # (độ lệch ngang, lùi ra sau, bề ngang, cao)
     near = ((-9.6, 1.4, 4.2, 2.7), (-15.0, 0.6, 4.6, 3.4), (8.8, 1.8, 4.0, 3.0), (14.2, 0.8, 4.4, 2.6))
     far = tuple((dx + rnd.uniform(-0.8, 0.8), rnd.uniform(8.5, 12.0), rnd.uniform(3.6, 4.8), rnd.uniform(2.6, 4.6)) for dx in range(-24, 25, 6))

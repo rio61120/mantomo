@@ -22,4 +22,6 @@ Mọi thứ ở đây dùng được trong video bật kiếm tiền.
 | `sfx/thunder.ogg` | [Rain and thunder, Caesar](https://commons.wikimedia.org/wiki/File:Rain_and_thunder.ogg) | phạm vi công cộng |
 | `sfx/tada.ogg` | [Tada Fanfare A, plasterbrain](https://freesound.org/people/plasterbrain/sounds/397355/) | CC0 |
 | `sfx/night.ogg` | ghép từ [cricket chirping, _sinny_](https://freesound.org/people/_sinny_/sounds/822935/) | CC0 |
+| `sfx/tet-lach-tach.ogg` | dựng từ các bản thu `crack.ogg` và `rustle.ogg` ghi ở trên | CC0 |
+| `sfx/tet-doang.ogg` | phối `crack.ogg`, `thunder.ogg` (CC0) và `thud.ogg` của kênh | CC0 cho các bản thu, phần phối của chủ kênh |
 | các tệp `sfx/` còn lại | tự tổng hợp cho kênh | của chủ kênh |
