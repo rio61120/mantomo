@@ -28,6 +28,15 @@ def blender():
     return TOOLS / "blender" / BLENDER[sys.platform][2]
 
 
+SAND3D_VERSION = "1.8.0"
+
+
+def blender_python():
+    """Python bundled with Blender, where bpy and Sand3d must live together."""
+    name = "python.exe" if sys.platform == "win32" else "python3.13"
+    return TOOLS / "blender" / "5.2" / "python" / "bin" / name
+
+
 def environment():
     """Trên Mac dùng chứng chỉ của hệ thống để chạy được sau proxy công ty."""
     env = {**os.environ, "PYTHONUTF8": "1"}
@@ -84,6 +93,17 @@ def install_blender(env):
     pack.unlink()
 
 
+def install_sand3d(env):
+    """Install the optional structural modeller into Blender's Python."""
+    py = blender_python()
+    marker = py.parent.parent / "Lib" / "site-packages" / "sand3d" / "__init__.py"
+    if marker.is_file():
+        return
+    if not py.is_file():
+        sys.exit(f"không tìm thấy Python của Blender: {py}")
+    subprocess.run([str(py), "-m", "pip", "install", "--disable-pip-version-check", "--no-input", "-q", f"sand3d=={SAND3D_VERSION}"], check=True, env=env)
+
+
 if __name__ == "__main__":
     if sys.platform not in BLENDER or sys.version_info < (3, 11):
         sys.exit("cần macOS (Apple Silicon), Linux x64 hoặc Windows x64, và Python 3.11 trở lên")
@@ -95,4 +115,6 @@ if __name__ == "__main__":
     install_python(environment())
     print("2/2 Blender (khoảng 400 MB)...", flush=True)
     install_blender(environment())
+    print("3/3 Sand3d (structural modelling)...", flush=True)
+    install_sand3d(environment())
     print("xong:", TOOLS)

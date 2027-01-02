@@ -7,6 +7,17 @@ description: Use when the user wants a short vertical 3D cutaway video that expl
 
 Video dọc 3D mặt cắt, cho thấy một thứ được làm từ chỗ làm ẩu tới chỗ làm đúng. Chỉ cắt đôi thứ cần nhìn vào bên trong: chuyện xảy ra dưới đất mới cắt đất. Mận là nhân vật duy nhất. Giọng đọc là đồng hồ: mọi chuyển động và góc máy bám theo chữ đang được nói.
 
+## Sand3d structural geometry
+
+Mantomo now exposes an optional Sand3d bridge through `kit`:
+
+- `sand_box(name, size, at, material, edge)` creates a deterministic metre-based box with `at` as its centre.
+- `structural_slice(...)` creates a wall, foundation, and soil block sharing one `ground_z` plane.
+- Use `sand3d_available()` and `sand3d_status()` for diagnostics; the bridge falls back to the existing Blender box when Sand3d is unavailable.
+
+For any wide shot that explains a wall or foundation, prefer `structural_slice` (or `sand_box`) for the structural shell. Keep the wall bottom, foundation top, and soil top on the same z plane. Add decorative plaster, paint, cracks, pipes, and animation with the normal Mantomo helpers. Run `stills` at phone size and check that the structure remains visibly connected to its floor or yard.
+
+
 Trả lời bằng ngôn ngữ của người dùng.
 
 ## Một phim gồm
@@ -56,6 +67,7 @@ Một giọng duy nhất cho mọi phim: **Trí Phương** của VieNeu. Giọng
 - Vật đang nói tới khác màu với mặt đặt nó, không chìm vào nền.
 - Cảnh ngồi: mông nằm trên mặt ghế, lưng ghế ngay sau lưng, chỗ gác chân không trông như cái ghế thứ hai.
 - Không gì lơ lửng hay xuyên qua nhau; chân Mận chạm đất, không đứng trong đống đất.
+- Với cảnh ở nhà hoặc ngoài sân, góc toàn phải cho thấy tường nối với công trình và nền sàn hoặc sân kéo dài qua khung. Chỉ mở phần đất cắt ở góc cần giải thích cấu tạo. Xem góc toàn ở cỡ màn hình điện thoại để kiểm tra người xem có nhận ra Mận đang đứng ở đâu.
 - Hai chất lỏng không chồng lên nhau: hiện cái này thì ẩn cái kia.
 - Vật liệu mềm thì trùng xuống, vật nặng thì rơi và nảy; không gì tự nhiên xuất hiện.
 

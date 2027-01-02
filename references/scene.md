@@ -70,6 +70,23 @@ Không viết số giây cứng. Lấy mốc từ lời đọc, khi đọc lại
 | `r.mortar`, `r.slab`, `r.walls`, `r.glass`, `r.earth` | lớp vữa, sàn bê tông, ba bức tường [sau, trái, phải], kính cửa sổ, khối đất |
 | `r.calendar` | chỗ treo lịch trên tường, đưa vào `days(..., at=r.calendar)` |
 
+## Kết cấu tường, móng và nền đất bằng Sand3d
+
+`sand_box(...)` và `structural_slice(...)` được xuất từ `kit`. Đây là lớp hình học tùy chọn, dùng Sand3d trong Blender để các khối có tên, kích thước và vị trí xác định. Khi Sand3d chưa có, chúng tự rơi về `box(...)` cũ.
+
+```python
+structure = structural_slice(
+    "Mặt cắt móng",
+    at=(0, 0, 0),                 # đáy tường và mặt đất chung z = 0
+    wall=(0.78, 0.86, 2.56),
+    foundation=(0.84, 0.84, 0.13),
+    soil=(1.14, 0.94, 0.58),
+    materials=("brick", "concrete", "dark_earth"),
+)
+```
+
+Quy ước bắt buộc: `at` là tâm đáy tường; đáy tường, mặt trên móng và mặt trên đất phải cùng cao độ. Dùng kết quả `structure.wall`, `structure.foundation`, `structure.soil` để thêm animation hoặc ẩn/hiện từng lớp. Dùng `sand_box(...)` cho các lớp phủ như vữa, sơn, mặt sân. Không tạo một bức tường đứng riêng không có sàn, móng hoặc nền nối tiếp trong cùng khung hình.
+
 ## Khối
 
 `box(kích_thước, tâm, vật_liệu)`, `lathe([(bán_kính, cao), ...], chỗ, vật_liệu)`, `pipe(điểm, bán_kính, vật_liệu)`, `scatter(điểm, (nhỏ, lớn), vật_liệu)`, `leaves(...)`, `mesh(tên, đỉnh, mặt, vật_liệu)`, `potted(chỗ)`, `tree(chỗ)`, `palm(chỗ)`.
