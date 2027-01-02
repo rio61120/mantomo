@@ -94,6 +94,12 @@
     "beige":    {"colors": ["#cfc3a8", "#ddd3bb"], "rough": 0.45, "scale": 3, "bump": 0.02},
     "pcb":      {"colors": ["#1f6b47", "#2b8058"], "rough": 0.5, "scale": 20, "bump": 0.1},
     "laser":    {"colors": ["#c4126b", "#e0338a"], "glow": 1.6, "rough": 0.6, "scale": 1, "bump": 0},
+    "pooltile": {"colors": ["#2472ac", "#3f95c8"], "rough": 0.14, "scale": 7, "bump": 0.03},
+    "aquifer":  {"colors": ["#2f8fd8", "#3aa0e8"], "glow": 0.1, "alpha": 0.2, "rough": 0.8, "scale": 3, "bump": 0},
+    "algaewater": {"colors": ["#3f7d08", "#6c9e12"], "rough": 0.12, "alpha": 0.76, "scale": 3, "bump": 0.1},
+    "ray":      {"colors": ["#ffd98a", "#ffe3a6"], "glow": 0.5, "alpha": 0.17, "rough": 1, "scale": 1, "bump": 0},
+    "sunball":  {"colors": ["#ffc422", "#ffd23c"], "glow": 1.4, "rough": 0.8, "scale": 1, "bump": 0},
+    "aquiline": {"colors": ["#6fd0ff", "#8adcff"], "glow": 0.9, "rough": 0.6, "scale": 1, "bump": 0},
     "sign":     {"colors": ["#1c2a33", "#1c2a33"], "rough": 0.6, "scale": 1, "bump": 0},
     "ink":      {"colors": ["#ffffff", "#ffffff"], "glow": 1, "rough": 0.6, "scale": 1, "bump": 0}
   },
